@@ -1,0 +1,970 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JLPT N2 聴解 — Choukai o'rganish ilovasi</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#1a1f35; --card2:#222842; --accent:#ff7a59;
+    --accent2:#4fc3f7; --green:#5dd56b; --txt:#e9ecf5; --muted:#9aa3c0;
+    --jp:#ffd980; --line:#2c3350;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:"Hiragino Sans","Yu Gothic",-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(160deg,#0f1220,#171c30);color:var(--txt);line-height:1.7;padding:0 0 60px}
+  header{position:sticky;top:0;z-index:20;background:rgba(15,18,32,.92);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:14px 18px}
+  header h1{font-size:18px;font-weight:700}
+  header p{font-size:12px;color:var(--muted);margin-top:2px}
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px}
+  .controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .controls button{background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    padding:6px 12px;border-radius:20px;font-size:12px;cursor:pointer;transition:.15s}
+  .controls button.active{background:var(--accent);color:#1a1020;border-color:var(--accent);font-weight:700}
+  .controls button:hover{border-color:var(--accent)}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+  .tabs button{background:var(--card);color:var(--muted);border:1px solid var(--line);
+    padding:8px 14px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:600}
+  .tabs button.active{background:var(--accent2);color:#06202b;border-color:var(--accent2)}
+  .qcard{background:var(--card);border:1px solid var(--line);border-radius:16px;
+    margin-bottom:22px;overflow:hidden}
+  .qhead{padding:14px 18px;background:var(--card2);cursor:pointer;display:flex;
+    justify-content:space-between;align-items:flex-start;gap:10px}
+  .qhead .num{display:inline-block;background:var(--accent);color:#1a1020;font-weight:800;
+    border-radius:8px;padding:2px 10px;font-size:13px;margin-right:8px}
+  .qhead .title{font-size:14px;font-weight:600}
+  .qhead .setup{font-size:12px;color:var(--muted);margin-top:4px}
+  .qhead .arrow{font-size:14px;color:var(--muted);transition:.2s;flex-shrink:0}
+  .qcard.open .qhead .arrow{transform:rotate(90deg)}
+  .qbody{display:none;padding:6px 18px 18px}
+  .qcard.open .qbody{display:block}
+  .question-box{background:#2a2140;border-left:4px solid var(--accent);
+    padding:10px 14px;border-radius:8px;margin:12px 0;font-size:14px}
+  .question-box .lbl{font-size:11px;color:var(--accent);font-weight:700;display:block;margin-bottom:3px;letter-spacing:1px}
+  .question-box .uzq{color:var(--muted);font-size:13px;margin-top:3px}
+  .answer-box{background:#16361d;border-left:4px solid var(--green);padding:10px 14px;
+    border-radius:8px;margin:12px 0;font-size:14px}
+  .answer-box .lbl{font-size:11px;color:var(--green);font-weight:700;display:block;margin-bottom:3px;letter-spacing:1px}
+  .answer-box.hidden .ans-text{filter:blur(6px);cursor:pointer;user-select:none}
+  .options{margin:8px 0;font-size:13px}
+  .options .opt{padding:3px 0;color:var(--muted)}
+  .options .opt.correct{color:var(--green);font-weight:700}
+  .line{border-top:1px solid var(--line);padding:10px 0;display:flex;flex-direction:column;gap:3px}
+  .line .speaker{font-size:11px;color:var(--accent2);font-weight:700}
+  .line .jp{font-size:16px;color:var(--jp);font-weight:600}
+  .line .uz{font-size:13.5px;color:var(--txt)}
+  .sec-title{font-size:12px;font-weight:800;letter-spacing:1px;color:var(--accent);
+    margin:18px 0 6px;text-transform:uppercase;border-bottom:1px dashed var(--line);padding-bottom:4px}
+  table.voc{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+  table.voc th{text-align:left;color:var(--muted);font-size:11px;font-weight:700;
+    padding:5px 8px;border-bottom:1px solid var(--line)}
+  table.voc td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.voc td.w{color:var(--jp);font-weight:700;white-space:nowrap}
+  table.voc td.r{color:var(--accent2);font-size:12px;white-space:nowrap}
+  .gram{background:var(--card2);border-radius:10px;padding:10px 14px;margin-top:8px}
+  .gram .gp{color:var(--jp);font-weight:700;font-size:14px}
+  .gram .ge{font-size:13px;color:var(--txt);margin-top:2px}
+  .gram + .gram{margin-top:6px}
+  .hide-uz .uz{display:none}
+  .hide-uz .uzq{display:none}
+  .hide-voc .voc-sec{display:none}
+  .hide-gram .gram-sec{display:none}
+  footer{text-align:center;color:var(--muted);font-size:12px;margin-top:30px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>JLPT N2 聴解 — Choukai o'rganish ilovasi</h1>
+    <p>Gapma-gap o'zbekcha tarjima · 語彙 lug'at · 漢字 · 文法 grammatika</p>
+    <div class="controls">
+      <button id="t-uz" class="active" onclick="toggle('uz')">🇺🇿 Tarjima</button>
+      <button id="t-voc" class="active" onclick="toggle('voc')">📖 Lug'at</button>
+      <button id="t-gram" class="active" onclick="toggle('gram')">🧩 Grammatika</button>
+      <button id="t-ans" onclick="toggleAns()">🙈 Javoblarni yashir</button>
+      <button onclick="expandAll(true)">⬇️ Hammasini och</button>
+      <button onclick="expandAll(false)">⬆️ Hammasini yop</button>
+    </div>
+  </div>
+</header>
+<div class="wrap">
+  <div class="tabs" id="tabs"></div>
+  <div id="content"></div>
+  <footer>作って学ぼう · N2 choukai · 頑張って!</footer>
+</div>
+<script>
+const DATA = [
+
+{
+  mondai: "問題1",
+  desc: "課題理解 — Vazifani tushunish. Avval savol, keyin dialog, so'ng 1-4 dan javob.",
+  items: [
+    {
+      n: "1",
+      setup: "大学で女の留学生と先生が話しています。",
+      setupUz: "Universitetda ayol chet ellik talaba va o'qituvchi suhbatlashmoqda.",
+      q: "女の留学生は新入生のオリエンテーションで何の話を担当しますか。",
+      qUz: "Ayol talaba yangi talabalar orientatsiyasida nima haqida gapirishni o'z zimmasiga oladi?",
+      answer: "勉強の進め方や工夫について — o'qishni olib borish usuli va hiyla-tadbirlari haqida.",
+      lines: [
+        {sp:"Talaba", jp:"先生、新入生のオリエンテーションの件で話があるって聞きましたが。", uz:"O'qituvchi, yangi talabalar orientatsiyasi yuzasidan men bilan gaplashmoqchi ekansiz deb eshitdim."},
+        {sp:"O'qituvchi", jp:"あ、ハンさん、そうなんですよ。ハンさん、新入生の時、先輩の留学生がオリエンテーションに何人か来て、自分の体験を話してくれたの覚えてる?", uz:"A, Han-san, ha shunday. Han-san, siz birinchi kurs bo'lganingizda bir nechta katta kurs chet ellik talaba orientatsiyaga kelib, o'z tajribasini gapirib berganini eslaysizmi?"},
+        {sp:"Talaba", jp:"はい。先輩からサークルやアルバイトの話を聞いたの覚えています。", uz:"Ha. Kattalardan to'garak va yon ish (arbayt) haqida eshitganim esimda."},
+        {sp:"O'qituvchi", jp:"そうですか。で、実はね、優秀な成績だということで、ハンさんの勉強の進め方やその工夫などについて紹介してほしいんです。アルバイトやサークルで忙しい中でも勉強を頑張っているみたいだし、新入生にも良い刺激になると思うから。", uz:"Shundaymi. Aslida, siz a'lo baholisiz, shuning uchun o'qishni olib borish usulingiz va shu boradagi hiyla-tadbirlaringiz haqida tanishtirib berishingizni istardim. Ish va to'garak bilan band bo'lsangiz ham o'qishga tirishayotganga o'xshaysiz, bu yangi talabalarga yaxshi turtki bo'ladi deb o'ylayman."},
+        {sp:"Talaba", jp:"わかりました。私でお役に立てるなら引き受けさせてもらいますが、新入生ってサークルやアルバイト、それに就職に興味あるんじゃないかなと思いますけど。", uz:"Tushundim. Foydam tegsa, bajonidil olaman. Lekin yangi talabalar to'garak, ish, yana ishga joylashishga qiziqsa kerak deb o'ylayman."},
+        {sp:"O'qituvchi", jp:"ええ、そのことについては他の学生が担当してくれることになってるんです。", uz:"Ha, u mavzularni boshqa talabalar olib boradigan bo'lishgan (mas'ul bo'lishadi)."},
+        {sp:"Talaba", jp:"わかりました。あ、今度就職についてご相談したいことがあるんですが、よろしいですか?", uz:"Tushundim. A, keyinroq ishga joylashish haqida maslahatlashmoqchi edim, mumkinmi?"},
+        {sp:"O'qituvchi", jp:"もちろんです。", uz:"Albatta."}
+      ],
+      vocab: [
+        {w:"留学生", r:"りゅうがくせい", m:"chet ellik talaba"},
+        {w:"新入生", r:"しんにゅうせい", m:"yangi / birinchi kurs talabasi"},
+        {w:"件", r:"けん", m:"masala, ish, mavzu"},
+        {w:"先輩", r:"せんぱい", m:"katta (kursdosh), oqsoqol"},
+        {w:"体験", r:"たいけん", m:"tajriba, boshdan kechirish"},
+        {w:"サークル", r:"", m:"to'garak, klub"},
+        {w:"アルバイト", r:"", m:"yon ish, vaqtinchalik ish"},
+        {w:"優秀", r:"ゆうしゅう", m:"a'lo, zo'r"},
+        {w:"成績", r:"せいせき", m:"baho, natija"},
+        {w:"進め方", r:"すすめかた", m:"olib borish / yuritish usuli"},
+        {w:"工夫", r:"くふう", m:"hiyla-tadbir, aql ishlatish"},
+        {w:"紹介", r:"しょうかい", m:"tanishtirish"},
+        {w:"刺激", r:"しげき", m:"turtki, rag'bat, qo'zg'atuvchi"},
+        {w:"役に立つ", r:"やくにたつ", m:"foydali bo'lmoq, asqotmoq"},
+        {w:"引き受ける", r:"ひきうける", m:"bo'yniga olmoq, qabul qilmoq"},
+        {w:"就職", r:"しゅうしょく", m:"ishga joylashish"},
+        {w:"担当", r:"たんとう", m:"mas'ul bo'lish, biriktirilish"}
+      ],
+      grammar: [
+        {p:"〜って聞きました", e:"\"...deb eshitdim\". って = informal と (iqtibos belgisi)."},
+        {p:"〜てくれたの、覚えてる?", e:"〜てくれる = kimdir MEN uchun qildi; \"...qilib berganini eslaysanmi?\""},
+        {p:"〜ということで", e:"\"...degani uchun / ...sababli\" (asos bildiradi)."},
+        {p:"〜てほしい", e:"\"(boshqa odam) ...qilishini istayman\"."},
+        {p:"〜みたいだ", e:"\"...ga o'xshaydi\" (ko'rinishga asoslangan taxmin)."},
+        {p:"〜なら", e:"\"agar ... bo'lsa\" (shart)."},
+        {p:"〜させてもらいます", e:"Kamtarona shakl: \"ijozatingiz bilan men ... qilaman\"."},
+        {p:"〜んじゃないかな", e:"\"...emasmikan deb o'ylayman\" (yumshoq taxmin)."},
+        {p:"〜ことになっている", e:"\"...qilish belgilangan / kelishilgan\"."}
+      ]
+    },
+
+    {
+      n: "2",
+      setup: "農家で農家の女の人とアルバイトの男の人が話しています。",
+      setupUz: "Fermada fermer ayol va arbaytchi (ishchi) yigit suhbatlashmoqda.",
+      q: "アルバイトの男の人はまずどんな作業をしますか。",
+      qUz: "Arbaytchi yigit avval qanday ishni bajaradi?",
+      answer: "ネギ畑の雑草を抜く作業 — piyoz dalasidagi begona o'tlarni yulish.",
+      lines: [
+        {sp:"Ayol", jp:"中村君、今日からよろしくお願いします。農作業はしたことありますか?", uz:"Nakamura-kun, bugundan boshlab xizmatdosh bo'lamiz. Dehqonchilik ishi qilib ko'rganmisiz?"},
+        {sp:"Yigit", jp:"祖父が庭で野菜を作ってて、土を耕したり種をまいたりするのは手伝ったことがあります。", uz:"Bobom hovlida sabzavot yetishtirardi, tuproq chopish va urug' sepishga yordam berganman."},
+        {sp:"Ayol", jp:"じゃあ全く初めてじゃないんですね。うちはいろんな野菜を栽培してるんだけど、今の時期ネギの収穫をやってるんです。", uz:"Demak, butunlay yangi emassiz. Bizda turli sabzavot yetishtiriladi, hozirgi mavsumda piyoz (negi) hosilini yig'yapmiz."},
+        {sp:"Yigit", jp:"はい。", uz:"Ha."},
+        {sp:"Ayol", jp:"ネギの畑の雑草を抜く作業をやってもらえますか?収穫は明日機械でするんだけど、余計な草を抜いとかないと途中で機械に絡まっちゃって機械を止めないといけないんです。", uz:"Piyoz dalasidagi begona o'tlarni yulish ishini bajarib bera olasizmi? Hosilni ertaga mashina bilan yig'amiz, lekin ortiqcha o'tlarni oldindan yulib qo'ymasak, ular yarmida mashinaga o'ralashib, mashinani to'xtatishga to'g'ri keladi."},
+        {sp:"Yigit", jp:"そうなんですか。", uz:"Shundaymi."},
+        {sp:"Ayol", jp:"大変だけど大事な作業なんでお願いします。", uz:"Og'ir, lekin muhim ish, shuning uchun iltimos."},
+        {sp:"Ayol", jp:"これが終わったら隣の畑にほうれん草の種をまくから、私と一緒にお願いできます?土を耕すのは済んでるから。", uz:"Bu tugagach, yondagi dalaga ismaloq urug'i sepamiz, men bilan birga bajara olasizmi? Tuproq chopish allaqachon tugatilgan."},
+        {sp:"Yigit", jp:"わかりました。", uz:"Tushundim."}
+      ],
+      vocab: [
+        {w:"農家", r:"のうか", m:"dehqon, fermer xo'jaligi"},
+        {w:"作業", r:"さぎょう", m:"ish, operatsiya, mehnat"},
+        {w:"農作業", r:"のうさぎょう", m:"dehqonchilik ishi"},
+        {w:"祖父", r:"そふ", m:"bobo"},
+        {w:"土を耕す", r:"つちをたがやす", m:"tuproq chopmoq, haydamoq"},
+        {w:"種をまく", r:"たねをまく", m:"urug' sepmoq"},
+        {w:"全く", r:"まったく", m:"butunlay, mutlaqo"},
+        {w:"栽培", r:"さいばい", m:"yetishtirish, parvarish"},
+        {w:"時期", r:"じき", m:"davr, mavsum, payt"},
+        {w:"ネギ", r:"", m:"piyoz (ko'k piyoz, negi)"},
+        {w:"収穫", r:"しゅうかく", m:"hosil yig'ish"},
+        {w:"雑草", r:"ざっそう", m:"begona o't"},
+        {w:"抜く", r:"ぬく", m:"yulmoq, sug'urmoq"},
+        {w:"機械", r:"きかい", m:"mashina, mexanizm"},
+        {w:"余計", r:"よけい", m:"ortiqcha, keraksiz"},
+        {w:"絡まる", r:"からまる", m:"o'ralashmoq, chigallashmoq"},
+        {w:"ほうれん草", r:"ほうれんそう", m:"ismaloq"},
+        {w:"済む", r:"すむ", m:"tugamoq, hal bo'lmoq"}
+      ],
+      grammar: [
+        {p:"〜たことがあります", e:"\"...qilib ko'rganman\" (o'tmish tajriba)."},
+        {p:"〜たり〜たりする", e:"\"...lab, ...lab\" (ishlardan misol keltirib sanash)."},
+        {p:"〜てもらえますか", e:"\"...qilib bera olasizmi?\" (xushmuomala iltimos)."},
+        {p:"〜ておく → 〜とく", e:"\"oldindan ...qilib qo'ymoq\". 抜いとく = 抜いておく."},
+        {p:"〜ないと〜ないといけない", e:"\"...qilmasa bo'lmaydi / ...qilish kerak\"."},
+        {p:"〜ちゃう → 〜てしまう", e:"\"...bo'lib qolmoq\" (kutilmagan/afsus). 絡まっちゃう = 絡まってしまう."},
+        {p:"〜たら", e:"\"...bo'lgach / ...sa\" (ketma-ketlik yoki shart)."}
+      ]
+    },
+    {
+      n: "3",
+      setup: "男の学生と女の学生が話しています。",
+      setupUz: "Yigit talaba va qiz talaba suhbatlashmoqda.",
+      q: "男の学生はこれからまず何をしますか。",
+      qUz: "Yigit talaba bundan keyin avval nima qiladi?",
+      answer: "もう一度ホームページを見る — veb-sahifani qayta ko'rib chiqadi (bank o'tkazmasi bilan to'lovni tekshirish uchun).",
+      lines: [
+        {sp:"Yigit", jp:"ビジネスの立ち上げ方のセミナーの申し込み、もうやった?", uz:"Biznesni yo'lga qo'yish bo'yicha seminarga yozilishni qildingmi?"},
+        {sp:"Qiz", jp:"うん。ホームページから申し込みしたよ。", uz:"Ha. Veb-sahifadan yozildim."},
+        {sp:"Yigit", jp:"そっか。僕も申し込みたいんだけど、受講料の支払いってクレジットカードが必要じゃない?まだクレジットカード持ってないから。", uz:"Shundaymi. Men ham yozilmoqchiman, lekin kurs to'lovi uchun kredit karta kerak emasmi? Hali kredit kartam yo'q."},
+        {sp:"Qiz", jp:"ホームページに振込先の銀行名と口座番号が書いてあるから振込でも払えるよ。確認してみて。", uz:"Veb-sahifada pul o'tkaziladigan bank nomi va hisob raqami yozilgan, shuning uchun o'tkazma bilan ham to'lay olasan. Tekshirib ko'r."},
+        {sp:"Yigit", jp:"え、そうなんだ。知らなかった。もう一度ホームページ見てみる。", uz:"E, shundaymi. Bilmasdim. Yana bir bor veb-sahifani ko'rib chiqaman."},
+        {sp:"Qiz", jp:"支払いが済んだ用紙の写真を添付すればホームページから申し込みできるって書いてあったよ。", uz:"To'lov tugagach, kvitansiya (varaqa) rasmini biriktirsang, veb-sahifadan yozilsa bo'ladi deb yozilgan edi."},
+        {sp:"Yigit", jp:"ありがとう。でもやっぱりクレジットカードがないとこんな時本当不便だね。", uz:"Rahmat. Lekin baribir kredit karta bo'lmasa, shunday paytda juda noqulay ekan."},
+        {sp:"Qiz", jp:"そうだね。", uz:"Shunday-da."},
+        {sp:"Yigit", jp:"今回のセミナーの申し込みにも間に合うかもしれないから早速カード作ろうかな。", uz:"Bu safargi seminarga yozilishga ham ulgursam kerak, shuning uchun darrov karta yasatsammikan."},
+        {sp:"Qiz", jp:"だけどクレジットカードは自宅に届くまで2週間くらいはかかるかも。申し込み今週いっぱいだよ。", uz:"Lekin kredit karta uyga yetib kelguncha 2 haftacha ketishi mumkin. Yozilish esa shu hafta oxirigacha."},
+        {sp:"Yigit", jp:"そっか。じゃあ今回は間に合わないしまた今度にしよう。", uz:"Shundaymi. Unda bu safar ulgurmayman, keyingi safarga qoldiraman."}
+      ],
+      vocab: [
+        {w:"立ち上げ方", r:"たちあげかた", m:"ishga tushirish / boshlash usuli"},
+        {w:"申し込み", r:"もうしこみ", m:"ariza, ro'yxatdan o'tish"},
+        {w:"受講料", r:"じゅこうりょう", m:"kurs to'lovi"},
+        {w:"支払い", r:"しはらい", m:"to'lov, to'lash"},
+        {w:"クレジットカード", r:"", m:"kredit karta"},
+        {w:"振込", r:"ふりこみ", m:"bank o'tkazmasi"},
+        {w:"口座番号", r:"こうざばんごう", m:"hisob raqami"},
+        {w:"確認", r:"かくにん", m:"tekshirish, tasdiqlash"},
+        {w:"用紙", r:"ようし", m:"varaqa, blank, qog'oz"},
+        {w:"添付", r:"てんぷ", m:"biriktirish (fayl/rasm)"},
+        {w:"不便", r:"ふべん", m:"noqulay"},
+        {w:"間に合う", r:"まにあう", m:"ulgurmoq, yetib bormoq"},
+        {w:"早速", r:"さっそく", m:"darrov, zudlik bilan"},
+        {w:"届く", r:"とどく", m:"yetib kelmoq, yetkazilmoq"},
+        {w:"今週いっぱい", r:"こんしゅういっぱい", m:"shu hafta oxirigacha"}
+      ],
+      grammar: [
+        {p:"〜じゃない?", e:"\"...emasmi?\" (tasdiq so'rash, fikrni ma'qullatish)."},
+        {p:"〜てある", e:"\"...qilib qo'yilgan\" (kim tomonidan bo'lsa-da, natija/holat)."},
+        {p:"〜てみる", e:"\"...qilib ko'rmoq\" (sinab ko'rish)."},
+        {p:"〜ば", e:"\"agar ...sa\" (shart). 添付すれば = biriktirsang."},
+        {p:"〜かもしれない", e:"\"...bo'lishi mumkin\" (ehtimol)."},
+        {p:"〜ようかな", e:"\"...sammikan\" (o'ziga qaror / ikkilanish)."},
+        {p:"〜し", e:"\"...ham (shu sababli)\" (sabab sanab ko'rsatish)."},
+        {p:"〜にする", e:"\"...ni tanlamoq / shunday qilmoq\". 今度にする = keyingi safarga qoldirmoq."}
+      ]
+    },
+
+    {
+      n: "4",
+      setup: "建築設計事務所で女の人と課長が照明の設計について話しています。",
+      setupUz: "Arxitektura-loyiha byurosida ayol va bo'lim boshlig'i yoritish dizayni haqida gaplashmoqda.",
+      q: "女の人はこれから何を変更しますか。",
+      qUz: "Ayol bundan keyin nimani o'zgartiradi?",
+      answer: "照明器具の素材（ガラス → 和紙）— yoritgich materiali (shisha o'rniga vasi / yapon qog'ozi).",
+      lines: [
+        {sp:"Ayol", jp:"課長、カフェ北山に提案する照明デザインなんですけど、案を見ていただけましたか?", uz:"Bo'lim boshlig'i, \"Kafe Kitayama\"ga taklif qilinadigan yoritish dizayni borasida — loyihani ko'rib chiqdingizmi?"},
+        {sp:"Boshliq", jp:"うん、見たよ。この資料だよね。前回見せてもらったときは天井に大型の照明を一つ取り付けるってことだったけど、今回の案では天井から小さめの照明をいくつも並べてぶら下げることにしたんだね。", uz:"Ha, ko'rdim. Shu hujjat-a. O'tgan safar ko'rsatganingda shiftga bitta katta yoritgich o'rnatish edi, bu safargi loyihada esa shiftdan kichikroq yoritgichlarni bir nechtasini tizib osib qo'yishga qaror qilibsan-da."},
+        {sp:"Ayol", jp:"はい。", uz:"Ha."},
+        {sp:"Boshliq", jp:"面白いと思うよ。天井からぶら下げる高さもよく考えてあるね。", uz:"Qiziqarli deb o'ylayman. Shiftdan osiladigan balandlik ham yaxshi o'ylangan ekan."},
+        {sp:"Ayol", jp:"ありがとうございます。あの、照明器具の素材はガラス製のものにしたんですがどうですか?", uz:"Rahmat. Yoritgich jihozining materialini shishadan qildim, qanday bo'libdi?"},
+        {sp:"Boshliq", jp:"ガラスも悪くはないと思うけど、店の雰囲気から考えると和紙なんかも合うね。", uz:"Shisha ham yomon emas, lekin do'kon muhitidan kelib chiqsak, vasi (yapon qog'ozi) ham mos tushadi."},
+        {sp:"Ayol", jp:"あ、考えていませんでした。そうですね、そうしてみます。", uz:"A, bu haqda o'ylamabman. To'g'ri, shunday qilib ko'raman."},
+        {sp:"Boshliq", jp:"光の強さについてはリラックスする空間にふさわしく抑えてあるね。明かりの色は白すぎず温かみのある色になってるから、案の通りで。", uz:"Yorug'lik kuchiga kelsak, dam oladigan makonga mos ravishda pasaytirilgan ekan. Yorug'lik rangi ham haddan oq emas, iliqlik beruvchi rang bo'lgani uchun, loyihadagidek qoldir."},
+        {sp:"Ayol", jp:"はい、わかりました。", uz:"Ha, tushundim."}
+      ],
+      vocab: [
+        {w:"建築設計事務所", r:"けんちくせっけいじむしょ", m:"arxitektura-loyiha byurosi"},
+        {w:"照明", r:"しょうめい", m:"yoritish, yoritgich"},
+        {w:"設計", r:"せっけい", m:"loyihalash, dizayn"},
+        {w:"提案", r:"ていあん", m:"taklif"},
+        {w:"案", r:"あん", m:"loyiha, g'oya, variant"},
+        {w:"資料", r:"しりょう", m:"hujjat, material"},
+        {w:"天井", r:"てんじょう", m:"shift"},
+        {w:"大型", r:"おおがた", m:"katta o'lchamli"},
+        {w:"取り付ける", r:"とりつける", m:"o'rnatmoq, biriktirib qo'ymoq"},
+        {w:"並べる", r:"ならべる", m:"tizmoq, qatorlashtirmoq"},
+        {w:"ぶら下げる", r:"ぶらさげる", m:"osib qo'ymoq"},
+        {w:"器具", r:"きぐ", m:"jihoz, asbob"},
+        {w:"素材", r:"そざい", m:"material, xomashyo"},
+        {w:"ガラス製", r:"ガラスせい", m:"shishadan yasalgan"},
+        {w:"雰囲気", r:"ふんいき", m:"muhit, atmosfera"},
+        {w:"和紙", r:"わし", m:"vasi, an'anaviy yapon qog'ozi"},
+        {w:"ふさわしい", r:"", m:"mos, munosib"},
+        {w:"抑える", r:"おさえる", m:"pasaytirmoq, jilovlamoq"},
+        {w:"温かみ", r:"あたたかみ", m:"iliqlik"}
+      ],
+      grammar: [
+        {p:"〜ていただけましたか", e:"Juda xushmuomala: \"...qilib berdingizmi / ko'rib chiqdingizmi?\""},
+        {p:"〜ことにする", e:"\"...qilishga qaror qilmoq\" (ongli tanlov)."},
+        {p:"〜てある", e:"\"...qilib qo'yilgan\" (tayyorlangan holat)."},
+        {p:"〜にする", e:"\"...ni tanlamoq\". ガラス製のものにする = shishadan qilmoq."},
+        {p:"〜から考えると", e:"\"...dan kelib chiqib o'ylasak\"."},
+        {p:"〜なんか", e:"\"...kabilar / masalan ...\" (misol, yumshatuvchi)."},
+        {p:"〜すぎず", e:"\"haddan tashqari ...emas\". 白すぎず = juda ham oq emas."},
+        {p:"〜の通りで", e:"\"...dagidek (qoldir)\". 案の通り = loyihadagidek."}
+      ]
+    },
+    {
+      n: "5",
+      setup: "説明会の会場で課長が部下の社員に話しています。",
+      setupUz: "Taqdimot zalida bo'lim boshlig'i qo'l ostidagi xodimlarga gapirmoqda.",
+      q: "部下の社員は今日この後何をしますか。",
+      qUz: "Xodimlar bugun shundan keyin nima qiladi?",
+      answer: "パンフレットが入った封筒を各机に置く — bukletlar solingan konvertlarni har bir stolga qo'yish. (PC/ekran o'rnatish va mehmonlarni kuzatish — tadbir kuni uchun.)",
+      lines: [
+        {sp:"Boshliq", jp:"皆さん、暑い中、明日の新商品説明会の準備をありがとうございます。", uz:"Hammangizga rahmat — issiqda ertangi yangi mahsulot taqdimotiga tayyorgarlik ko'rganingiz uchun."},
+        {sp:"Boshliq", jp:"おかげさまで、机、椅子は準備が整い、パソコンやスクリーンの設置は当日行いますので、パンフレットが入った封筒を各机に置いて準備は完了となります。", uz:"Yordamingiz bilan stol va stullar tayyor bo'ldi; kompyuter va ekranni o'rnatish tadbir kuni amalga oshiriladi, shuning uchun bukletlar solingan konvertlarni har bir stolga qo'ysak, tayyorgarlik tugaydi."},
+        {sp:"Boshliq", jp:"今回の説明会は規模がかなり大きいので、当日は来場者の案内もよろしくお願いします。", uz:"Bu safargi taqdimot ko'lami ancha katta, shuning uchun tadbir kuni tashrif buyuruvchilarni kuzatib qo'yishni ham iltimos qilaman."}
+      ],
+      vocab: [
+        {w:"説明会", r:"せつめいかい", m:"tushuntirish yig'ini, taqdimot"},
+        {w:"会場", r:"かいじょう", m:"zal, o'tkaziladigan joy"},
+        {w:"部下", r:"ぶか", m:"qo'l ostidagi xodim"},
+        {w:"新商品", r:"しんしょうひん", m:"yangi mahsulot"},
+        {w:"準備", r:"じゅんび", m:"tayyorgarlik"},
+        {w:"整う", r:"ととのう", m:"tartibga tushmoq, tayyor bo'lmoq"},
+        {w:"設置", r:"せっち", m:"o'rnatish, joylashtirish"},
+        {w:"当日", r:"とうじつ", m:"o'sha kun, tadbir kuni"},
+        {w:"パンフレット", r:"", m:"buklet, varaqa"},
+        {w:"封筒", r:"ふうとう", m:"konvert"},
+        {w:"各", r:"かく", m:"har bir"},
+        {w:"完了", r:"かんりょう", m:"tugash, yakunlanish"},
+        {w:"規模", r:"きぼ", m:"ko'lam, masshtab"},
+        {w:"来場者", r:"らいじょうしゃ", m:"tashrif buyuruvchi, mehmon"},
+        {w:"案内", r:"あんない", m:"kuzatib qo'yish, yo'l ko'rsatish"}
+      ],
+      grammar: [
+        {p:"おかげさまで", e:"\"Sizning yordamingiz/sharofatingiz bilan\" (minnatdorchilik iborasi)."},
+        {p:"〜ので", e:"\"...gani uchun\" (sabab, muloyim/rasmiy)."},
+        {p:"〜が入った〜", e:"\"...solingan / ichida ...bor (narsa)\". 封筒に入った = konvertga solingan."},
+        {p:"〜となります", e:"Rasmiy \"...bo'ladi\" (= 〜になります)."},
+        {p:"〜もよろしくお願いします", e:"\"...ni ham iltimos qilaman\" (xushmuomala iltimos)."}
+      ]
+    }
+  ]
+},
+
+{
+  mondai: "問題2",
+  desc: "ポイント理解 — Asosiy nuqtani tushunish. Savol → variantlarni o'qish → dialog → 1-4 dan javob.",
+  items: [
+    {
+      n: "1",
+      setup: "男の学生と女の学生が話しています。",
+      setupUz: "Yigit talaba va qiz talaba suhbatlashmoqda.",
+      q: "女の学生が林業のイベントの中で一番興味があるのは何ですか。",
+      qUz: "Qiz talaba o'rmonchilik tadbirida eng ko'p nimaga qiziqadi?",
+      answer: "林業の基本作業（木を切り倒す作業）— o'rmonchilikning asosiy ishi, ya'ni daraxt kesib ag'darish.",
+      lines: [
+        {sp:"Qiz", jp:"週末予定ある?前、林業について興味あるって言ってたけど、南町の林業センターで林業について学ぶっていうイベントを見つけたから、一緒にどうかなと思って。", uz:"Hafta oxiri rejang bormi? Avval o'rmonchilikka qiziqaman degan eding; Minamimachi o'rmonchilik markazida o'rmonchilikni o'rganish bo'yicha tadbir topdim, birga borsakmikan deb o'yladim."},
+        {sp:"Yigit", jp:"うん、行ってみたい。", uz:"Ha, borib ko'rgim keladi."},
+        {sp:"Qiz", jp:"これパンフレット。地域の林業についての講義とか、実際に近くの山で木を切り倒したり、林業の基本作業も体験できるよ。", uz:"Mana buklet. Hududiy o'rmonchilik haqida ma'ruza, shuningdek yaqindagi tog'da daraxt kesib ag'darish kabi o'rmonchilikning asosiy ishlarini ham tajriba qilib ko'rsa bo'ladi."},
+        {sp:"Yigit", jp:"実際に木を切ったりする作業ができるってこと?面白そう。あ、人工呼吸の練習もやるんだね。", uz:"Haqiqatan daraxt kesish kabi ishlarni qilsa bo'ladimi? Qiziq ko'rinadi. A, sun'iy nafas oldirish mashqi ham bor ekan."},
+        {sp:"Qiz", jp:"うん。林業は危険な作業もあるし、安全について学ぶ時間もあるみたいだね。", uz:"Ha. O'rmonchilikda xavfli ishlar ham bor, shuning uchun xavfsizlik bo'yicha o'rganish vaqti ham bor shekilli."},
+        {sp:"Qiz", jp:"へえ、もしもの時に役立つし、知ってて損はないよね。でも私はやっぱり作業が一番楽しみ。", uz:"Ie, favqulodda paytda asqotadi, bilib qo'yganning zarari yo'q. Lekin men baribir (amaliy) ishni eng intiqlik bilan kutyapman."},
+        {sp:"Yigit", jp:"うん。僕はこの木材を使ってする工作やってみたいな。", uz:"Ha. Men esa shu yog'och materialdan foydalanib hunarmandchilik (qo'l ishi) qilib ko'rgim keladi."},
+        {sp:"Qiz", jp:"吉田君、ものづくり好きだよね。", uz:"Yoshida-kun, narsa yasashni yaxshi ko'rasan-a."}
+      ],
+      vocab: [
+        {w:"林業", r:"りんぎょう", m:"o'rmonchilik, yog'och xo'jaligi"},
+        {w:"興味", r:"きょうみ", m:"qiziqish"},
+        {w:"講義", r:"こうぎ", m:"ma'ruza"},
+        {w:"地域", r:"ちいき", m:"hudud, mahalliy"},
+        {w:"切り倒す", r:"きりたおす", m:"kesib ag'darmoq"},
+        {w:"基本", r:"きほん", m:"asos, asosiy"},
+        {w:"体験", r:"たいけん", m:"tajriba qilib ko'rish"},
+        {w:"人工呼吸", r:"じんこうこきゅう", m:"sun'iy nafas oldirish"},
+        {w:"危険", r:"きけん", m:"xavfli"},
+        {w:"安全", r:"あんぜん", m:"xavfsizlik"},
+        {w:"もしもの時", r:"もしものとき", m:"favqulodda holat, kutilmagan payt"},
+        {w:"役立つ", r:"やくだつ", m:"asqotmoq, foydali bo'lmoq"},
+        {w:"損", r:"そん", m:"zarar, ziyon"},
+        {w:"楽しみ", r:"たのしみ", m:"intiqlik, zavq, kutish"},
+        {w:"木材", r:"もくざい", m:"yog'och material"},
+        {w:"工作", r:"こうさく", m:"qo'l ishi, narsa yasash"},
+        {w:"ものづくり", r:"", m:"narsa yaratish, hunarmandchilik"}
+      ],
+      grammar: [
+        {p:"〜って言ってた", e:"\"...degan eding/edi\" (って = と, og'zaki iqtibos)."},
+        {p:"〜っていう〜", e:"\"...degan / ...nomli\" (= という)."},
+        {p:"〜かなと思って", e:"\"...mikan deb o'ylab\" (taklif/niyatni yumshatish)."},
+        {p:"〜みたいだ", e:"\"...shekilli, ...ga o'xshaydi\"."},
+        {p:"〜し", e:"sabablarni sanash: \"...ham, ...ham\"."},
+        {p:"〜て損はない", e:"\"...qilib qo'yganning zarari yo'q\"."},
+        {p:"〜が一番〜", e:"\"eng ...\" (taqqoslashda cho'qqi)."}
+      ]
+    },
+    {
+      n: "2",
+      setup: "パン屋で店長と店員が話しています。",
+      setupUz: "Nonvoyxonada do'kon mudiri va sotuvchi suhbatlashmoqda.",
+      q: "この店では客を増やすためにどうすることにしましたか。",
+      qUz: "Bu do'konda mijozlarni ko'paytirish uchun nima qilishga qaror qilishdi?",
+      answer: "ホームページを作って宣伝に力を入れる — veb-sahifa ochib, reklamaga kuch sarflash.",
+      lines: [
+        {sp:"Mudir", jp:"最近お客さんの数が減ってきたね。", uz:"Yaqinda mijozlar soni kamayib boryapti-ya."},
+        {sp:"Sotuvchi", jp:"近くに新しい店ができたせいでしょうかね。パンも売れ残るようになりましたしね。", uz:"Yaqin atrofda yangi do'kon ochilgani sababmikan. Non ham sotilmay qoladigan bo'lib qoldi-da."},
+        {sp:"Mudir", jp:"どうにかしないとね。この辺は学生さんが多いからパンの値段を下げたいところだけど、原材料の価格が上がってて厳しいんだよね。", uz:"Bir chora ko'rmasak bo'lmaydi. Bu atrofda talaba ko'p, shuning uchun non narxini tushirgim kelyapti-yu, lekin xom ashyo narxi ko'tarilgani uchun qiyin."},
+        {sp:"Sotuvchi", jp:"そうですか。うーん、開店時間を早めて通勤通学の時間に店を開けるようにするとかは。", uz:"Shundaymi. Hmm, ochilish vaqtini ertaroqqa surib, ishga/o'qishga borish vaqtida do'konni ochadigan qilsak-chi?"},
+        {sp:"Mudir", jp:"そうだね。朝が早いとアルバイトを見つけるのが難しいんだよね。", uz:"Shunaqa-ku. Ertalab erta bo'lsa, ishchi (arbaytchi) topish qiyin bo'ladi-da."},
+        {sp:"Sotuvchi", jp:"そういえばこのお店ってホームページありませんよね。もっと宣伝に力を入れたらどうですか?", uz:"Aytmoqchi, bu do'konning veb-sahifasi yo'q-a. Reklamaga ko'proq kuch sarflasangiz-chi?"},
+        {sp:"Mudir", jp:"うーん、その方がいいのかな。前に近所の人にチラシを配ったときは割引券もつけたけど売上が伸びなかったんだけど。", uz:"Hmm, shunisi yaxshiroqmikan. Avval qo'shnilarga varaqa (flayer) tarqatganimizda chegirma kuponi ham qo'shgan edik, lekin savdo o'smagandi."},
+        {sp:"Sotuvchi", jp:"ああ、まあ今は美味しいと聞けば遠くでもお店の情報を検索して買いに行く人多いですし。早速やってみましょうよ。", uz:"Ha, hozir \"mazali ekan\" deb eshitsa, uzoq bo'lsa ham do'kon ma'lumotini qidirib, sotib olishga boradigan odam ko'p. Darrov qilib ko'raylik."},
+        {sp:"Mudir", jp:"そうだね。やってみよう。", uz:"Mayli. Qilib ko'ramiz."}
+      ],
+      vocab: [
+        {w:"店長", r:"てんちょう", m:"do'kon mudiri"},
+        {w:"店員", r:"てんいん", m:"sotuvchi, xodim"},
+        {w:"減る", r:"へる", m:"kamaymoq"},
+        {w:"〜せい", r:"", m:"...ayb/sabab (salbiy natija)"},
+        {w:"売れ残る", r:"うれのこる", m:"sotilmay qolmoq"},
+        {w:"値段", r:"ねだん", m:"narx"},
+        {w:"下げる", r:"さげる", m:"tushirmoq, pasaytirmoq"},
+        {w:"原材料", r:"げんざいりょう", m:"xom ashyo"},
+        {w:"価格", r:"かかく", m:"narx, baho"},
+        {w:"厳しい", r:"きびしい", m:"qiyin, qattiq, og'ir"},
+        {w:"開店", r:"かいてん", m:"do'kon ochish"},
+        {w:"早める", r:"はやめる", m:"tezlatmoq, ertaroqqa surmoq"},
+        {w:"通勤", r:"つうきん", m:"ishga qatnov"},
+        {w:"通学", r:"つうがく", m:"o'qishga qatnov"},
+        {w:"宣伝", r:"せんでん", m:"reklama"},
+        {w:"力を入れる", r:"ちからをいれる", m:"kuch/g'ayrat sarflamoq"},
+        {w:"チラシ", r:"", m:"varaqa, flayer"},
+        {w:"配る", r:"くばる", m:"tarqatmoq"},
+        {w:"割引券", r:"わりびきけん", m:"chegirma kuponi"},
+        {w:"売上", r:"うりあげ", m:"savdo, tushum"},
+        {w:"伸びる", r:"のびる", m:"o'smoq, ko'paymoq"},
+        {w:"検索", r:"けんさく", m:"qidirish (internetda)"}
+      ],
+      grammar: [
+        {p:"〜てくる", e:"\"asta-sekin ...lab kelmoq\" (o'zgarish jarayoni). 減ってきた = kamaya boshladi."},
+        {p:"〜せいでしょうか", e:"\"...sababmikan\" (salbiy sabab haqida taxmin)."},
+        {p:"〜ようになる", e:"\"...adigan bo'lib qolmoq\" (holat o'zgarishi)."},
+        {p:"〜ないとね", e:"\"...qilmasa bo'lmaydi\" (qisqargan shakl)."},
+        {p:"〜たいところだ", e:"\"...gim kelyapti-yu (lekin...)\" (istak, ammo to'siq)."},
+        {p:"〜とか(は)?", e:"\"...kabisi-chi? / ...qilsak-chi?\" (yumshoq taklif)."},
+        {p:"〜たらどうですか", e:"\"...sangiz-chi?\" (maslahat berish)."},
+        {p:"〜ば", e:"\"agar ...sa\" (shart). 聞けば = eshitsa."}
+      ]
+    },
+
+    {
+      n: "3",
+      setup: "小学生の子供がいる女の人と男の人が話しています。",
+      setupUz: "Boshlang'ich maktab yoshidagi bolasi bor ayol va erkak suhbatlashmoqda.",
+      q: "男の人が学校の手伝いを始めた理由は何ですか。",
+      qUz: "Erkak (Yamamoto) maktabga yordam berishni nega boshlagan?",
+      answer: "仕事以外でも人間関係を広げ、他の保護者と知り合いたかったから — ishdan tashqarida ham insoniy aloqalarni kengaytirib, boshqa ota-onalar bilan tanishmoqchi bo'lgani uchun.",
+      lines: [
+        {sp:"Ayol (Kato)", jp:"あ、山本さん。あのちょっと伺いたいんですけど、保護者として小学校のお手伝いの活動に参加されてますよね。", uz:"A, Yamamoto-san. Biroz so'ramoqchi edim — ota-ona sifatida boshlang'ich maktabga yordam berish faoliyatida qatnashasiz-a?"},
+        {sp:"Erkak (Yamamoto)", jp:"ええ。息子が入学した頃、ちょうど仕事以外でも人間関係を広げたいと思っていたから、他の保護者の皆さんと知り合えないかと思って。", uz:"Ha. O'g'lim maktabga kirgan paytda, aynan ishdan tashqarida ham insoniy aloqalarni kengaytirgim kelayotgan edi, shuning uchun boshqa ota-onalar bilan tanishsam bo'larmikan deb o'yladim."},
+        {sp:"Ayol (Kato)", jp:"そうなんですね。先週桜町のお祭りに行ったんですが、お祭りも小学校の保護者が手伝ったりしてるんですね。", uz:"Shundaymi. O'tgan hafta Sakuramachi bayramiga bordim, bayramga ham boshlang'ich maktab ota-onalari yordam berisharkan-a."},
+        {sp:"Erkak (Yamamoto)", jp:"ええ。地域の行事に小学校の保護者も協力するんですよ。地域に関われるのが一番の魅力だとおっしゃる方もいらっしゃいます。", uz:"Ha. Hududiy tadbirlarga boshlang'ich maktab ota-onalari ham yordam berishadi. \"Hududga jalb bo'la olish eng katta joziba\" deydiganlar ham bor."},
+        {sp:"Erkak (Yamamoto)", jp:"あと、学校の先生方のことをよく知ることができていいという方も多いですよ。どうですか、加藤さんも。", uz:"Yana, \"maktab o'qituvchilarini yaxshiroq bilib olsa bo'ladi, shunisi yaxshi\" deydiganlar ham ko'p. Qalay, Kato-san, siz ham?"},
+        {sp:"Ayol (Kato)", jp:"ちょっと興味あるんですけど、仕事も忙しいし。", uz:"Biroz qiziqaman-u, lekin ishim ham band."},
+        {sp:"Erkak (Yamamoto)", jp:"短い時間でできる活動もありますよ。前に学校での子どもの様子をもっと知りたいっておっしゃってましたよね。活動に参加するとそういったことも分かりますよ。", uz:"Qisqa vaqtda bajariladigan faoliyatlar ham bor. Avval maktabdagi bolaning ahvolini ko'proq bilgingiz kelishini aytgandingiz-a. Faoliyatda qatnashsangiz, shunday narsalar ham ma'lum bo'ladi."},
+        {sp:"Ayol (Kato)", jp:"はい。学校での様子は親として一番気になることだし、考えてみようかな。", uz:"Ha. Maktabdagi ahvol ota-ona sifatida eng tashvishli narsa, o'ylab ko'rsammikan."}
+      ],
+      vocab: [
+        {w:"保護者", r:"ほごしゃ", m:"ota-ona, vasiy"},
+        {w:"活動", r:"かつどう", m:"faoliyat"},
+        {w:"参加", r:"さんか", m:"qatnashish"},
+        {w:"伺う", r:"うかがう", m:"so'ramoq (kamtarona)"},
+        {w:"息子", r:"むすこ", m:"o'g'il"},
+        {w:"入学", r:"にゅうがく", m:"maktabga/oliygohga kirish"},
+        {w:"人間関係", r:"にんげんかんけい", m:"insoniy aloqalar"},
+        {w:"広げる", r:"ひろげる", m:"kengaytirmoq"},
+        {w:"知り合う", r:"しりあう", m:"tanishmoq"},
+        {w:"祭り", r:"まつり", m:"bayram, sayl"},
+        {w:"行事", r:"ぎょうじ", m:"tadbir, marosim"},
+        {w:"協力", r:"きょうりょく", m:"hamkorlik, yordam"},
+        {w:"関わる", r:"かかわる", m:"aralashmoq, jalb bo'lmoq"},
+        {w:"魅力", r:"みりょく", m:"joziba"},
+        {w:"様子", r:"ようす", m:"ahvol, holat, ko'rinish"},
+        {w:"気になる", r:"きになる", m:"tashvishlanmoq, qiziqmoq"}
+      ],
+      grammar: [
+        {p:"〜されてますよね", e:"Hurmat shakli + 〜ている: \"siz ...qilyapsiz-a?\""},
+        {p:"〜頃(ころ)", e:"\"...payti, ...vaqti\". 入学した頃 = maktabga kirgan payt."},
+        {p:"〜たいと思っていた", e:"\"...gim kelardi / ...moqchi edim\"."},
+        {p:"〜ないかと思って", e:"\"...masmikan deb o'ylab\"."},
+        {p:"〜とおっしゃる", e:"\"...deb aytadilar\" (言う ning hurmat shakli)."},
+        {p:"〜と分かる", e:"\"...sa, ma'lum bo'ladi\" (と shart natijasi)."},
+        {p:"〜ようかな", e:"\"...sammikan\" (o'ziga qaror / ikkilanish)."}
+      ]
+    },
+    {
+      n: "4",
+      setup: "男の人と女の人が着物について話しています。",
+      setupUz: "Erkak va ayol kimono haqida gaplashmoqda.",
+      q: "女の人はどうして着物に夢中になったと言っていますか。",
+      qUz: "Ayol kimonoga nega mahliyo bo'lib qolganini aytadi?",
+      answer: "合わせる小物や帯によって同じ着物とは思えないほど印象が大きく変わるから — moslashtirilgan aksessuar/belbog'ga qarab, xuddi boshqa kimonodek taassurot keskin o'zgargani uchun.",
+      lines: [
+        {sp:"Erkak", jp:"着物似合ってるね。よく着物着てるけど、着物って高いんだよね。", uz:"Kimono senga yarashibdi. Tez-tez kimono kiyasan-u, lekin kimono qimmat-a."},
+        {sp:"Ayol", jp:"そんなことないよ。これ全部で1万円ぐらい。今はフリーマーケットとかで昔のものが安く買えるの。古い着物って今のと違って個性的な柄も多いし。", uz:"Unday emas. Bu hammasi bo'lib 10 ming yenga yaqin. Hozir \"fri-market\" kabilarda eski narsalarni arzon olsa bo'ladi. Eski kimono hozirgidan farqli, o'ziga xos naqshlari ham ko'p."},
+        {sp:"Erkak", jp:"へー。特に古い着物が好きなの?", uz:"Voy. Ayniqsa eski kimononi yaxshi ko'rasanmi?"},
+        {sp:"Ayol", jp:"うーん、そういうわけじゃないんだけど、新しい着物は学生には高いからね。", uz:"Hmm, unday emas-ku, lekin yangi kimono talaba uchun qimmat-da."},
+        {sp:"Erkak", jp:"そう。僕も結構興味あるんだけど、ちょっと難しそうで。帯と着物の色の合わせ方とか、小物との組み合わせも考えるんだよね。", uz:"Shunday. Men ham ancha qiziqaman-u, lekin biroz qiyinga o'xshaydi. Belbog' (obi) va kimono rangini moslashtirish, mayda aksessuarlar bilan birikmasini ham o'ylash kerak-da."},
+        {sp:"Ayol", jp:"うん。最初に着物を買ったお店の人が教えてくれたんだけど、合わせるもので同じ着物とは思えないってぐらい印象が変わるんだよ。私そこから毎日着たいぐらい大好きになっちゃった。", uz:"Ha. Birinchi marta kimono olgan do'kondagi odam o'rgatgan edi — moslashtirgan narsangga qarab, xuddi shu kimono emasdek tuyuladigan darajada taassurot o'zgaradi. Men o'shandan har kuni kiygim keladigan darajada juda yaxshi ko'rib qoldim."},
+        {sp:"Erkak", jp:"そうなんだ。ねえ、着物ってやっぱり目立っちゃうよね。ジロジロ見られたりしない?", uz:"Shundaymi. Ey, kimono baribir ko'zga tashlanadi-a. Tikilib qarab qolishmaydimi?"},
+        {sp:"Ayol", jp:"それが嬉しいって言ってる友達もいるけど、私は他の人の目は気にならないんだ。", uz:"Buni yoqimli deydigan dugonalarim ham bor, lekin men boshqalarning nigohiga e'tibor bermayman."}
+      ],
+      vocab: [
+        {w:"着物", r:"きもの", m:"kimono"},
+        {w:"似合う", r:"にあう", m:"yarashmoq"},
+        {w:"フリーマーケット", r:"", m:"fri-market, eski buyumlar bozori"},
+        {w:"個性的", r:"こせいてき", m:"o'ziga xos, individual"},
+        {w:"柄", r:"がら", m:"naqsh, gul (mato)"},
+        {w:"帯", r:"おび", m:"obi, kimono belbog'i"},
+        {w:"合わせ方", r:"あわせかた", m:"moslashtirish usuli"},
+        {w:"小物", r:"こもの", m:"mayda buyum, aksessuar"},
+        {w:"組み合わせ", r:"くみあわせ", m:"birikma, kombinatsiya"},
+        {w:"印象", r:"いんしょう", m:"taassurot"},
+        {w:"夢中", r:"むちゅう", m:"mahliyo, berilib ketgan"},
+        {w:"目立つ", r:"めだつ", m:"ko'zga tashlanmoq, ajralib turmoq"},
+        {w:"ジロジロ", r:"", m:"tikilib (qarash)"},
+        {w:"気になる", r:"きになる", m:"e'tibor bermoq, tashvishlanmoq"}
+      ],
+      grammar: [
+        {p:"〜って", e:"Mavzu yoki iqtibos belgisi (= というのは / と)."},
+        {p:"〜わけじゃない", e:"\"...degani emas / ...degan ma'noda emas\"."},
+        {p:"〜そうで", e:"\"...ga o'xshab (ko'rinib)\". 難しそうで = qiyinga o'xshab."},
+        {p:"〜てくれた", e:"\"(kimdir) men uchun ...qildi\"."},
+        {p:"〜とは思えない", e:"\"...deb o'ylab bo'lmaydi / ishonib bo'lmaydi\"."},
+        {p:"〜ぐらい / 〜ほど", e:"\"...darajada\" (darajani ko'rsatish)."},
+        {p:"〜ちゃった → 〜てしまった", e:"\"...bo'lib qoldim\" (oxirgi natija/his)."},
+        {p:"〜たりしない?", e:"\"...qilib qo'yishmaydimi?\""}
+      ]
+    },
+
+    {
+      n: "5",
+      setup: "会社の会議で課長が話しています。",
+      setupUz: "Kompaniya yig'ilishida bo'lim boshlig'i gapirmoqda.",
+      q: "会社で今年度から始める健康のための取り組みは何ですか。",
+      qUz: "Kompaniyada bu yildan boshlanadigan sog'liq uchun tashabbus qaysi?",
+      answer: "ウォーキングコンテスト（歩いた距離の合計を競う）— \"Walking\" tanlovi (yurilgan masofa yig'indisini musobaqalashtirish). U so'rovnoma natijasiga ko'ra YANGIDAN joriy etildi.",
+      lines: [
+        {sp:"Boshliq", jp:"我が社では3年前から社員の健康維持を目的とした取り組みを続けています。", uz:"Kompaniyamizda 3 yil avvaldan xodimlar sog'lig'ini saqlashni maqsad qilgan tashabbuslarni davom ettirib kelyapmiz."},
+        {sp:"Boshliq", jp:"今年度は4つの取り組み。1ヶ月に歩いた距離の合計を競うウォーキングコンテストの実施、体操動画の公開、運動用品の支給、食事のアドバイスを行い、皆さんの健康を支えます。", uz:"Bu yil 4 ta tashabbus: bir oyda yurilgan masofa yig'indisini musobaqalashtiradigan \"Walking\" tanlovini o'tkazish, badantarbiya videosini chiqarish, sport buyumlari berish va ovqatlanish bo'yicha maslahat orqali hammangizning sog'lig'ingizni qo'llab-quvvatlaymiz."},
+        {sp:"Boshliq", jp:"このうち歩行距離を競うことは、昨年度末の社員へのアンケート結果を受けて新たに採用になりました。", uz:"Shulardan yurish masofasini musobaqalashtirish — o'tgan yil oxiridagi xodimlar so'rovnomasi natijasiga ko'ra yangidan joriy etildi."},
+        {sp:"Boshliq", jp:"食事に運動に、これからも健康を第一で頑張りましょう。", uz:"Ovqatda ham, sportda ham — bundan keyin ham sog'liqni birinchi o'ringa qo'yib harakat qilaylik."}
+      ],
+      vocab: [
+        {w:"今年度", r:"こんねんど", m:"joriy yil (moliyaviy/o'quv yili)"},
+        {w:"取り組み", r:"とりくみ", m:"tashabbus, sa'y-harakat"},
+        {w:"我が社", r:"わがしゃ", m:"bizning kompaniya"},
+        {w:"社員", r:"しゃいん", m:"xodim"},
+        {w:"健康維持", r:"けんこういじ", m:"sog'liqni saqlash"},
+        {w:"目的", r:"もくてき", m:"maqsad"},
+        {w:"距離", r:"きょり", m:"masofa"},
+        {w:"合計", r:"ごうけい", m:"yig'indi, jami"},
+        {w:"競う", r:"きそう", m:"musobaqalashmoq"},
+        {w:"実施", r:"じっし", m:"amalga oshirish, o'tkazish"},
+        {w:"体操", r:"たいそう", m:"badantarbiya, gimnastika"},
+        {w:"公開", r:"こうかい", m:"oshkor qilish, e'lon qilish"},
+        {w:"用品", r:"ようひん", m:"buyumlar, anjomlar"},
+        {w:"支給", r:"しきゅう", m:"berish, ta'minlash"},
+        {w:"歩行", r:"ほこう", m:"yurish, piyoda yurish"},
+        {w:"昨年度末", r:"さくねんどまつ", m:"o'tgan yil oxiri"},
+        {w:"アンケート", r:"", m:"so'rovnoma"},
+        {w:"新た", r:"あらた", m:"yangi"},
+        {w:"採用", r:"さいよう", m:"qabul qilish, joriy etish"},
+        {w:"支える", r:"ささえる", m:"qo'llab-quvvatlamoq, tirgak bo'lmoq"}
+      ],
+      grammar: [
+        {p:"〜を目的とした", e:"\"...ni maqsad qilgan\" (rasmiy ta'rif)."},
+        {p:"〜を受けて", e:"\"...ga asoslanib / ...ga javoban\"."},
+        {p:"〜になりました", e:"\"...bo'ldi\" (natija)."},
+        {p:"〜に〜に", e:"Sanab ko'rsatish: \"...da ham, ...da ham\"."},
+        {p:"〜ましょう", e:"\"...aylik\" (taklif/da'vat)."}
+      ]
+    },
+    {
+      n: "6",
+      setup: "シンポジウムで大学の先生が共同研究の話をしています。",
+      setupUz: "Simpoziumda universitet professori qo'shma tadqiqot haqida gapirmoqda.",
+      q: "先生はこの研究の中で何が一番難しかったと言っていますか。",
+      qUz: "Professor bu tadqiqotda eng qiyin narsa nima bo'lganini aytadi?",
+      answer: "いくつもの国から協力してもらうこと — bir nechta davlatdan hamkorlik olish (o'lchov asbobini ishlab chiqish ham qiyin edi, lekin \"さらに困難\" — undan ham qiyini xalqaro hamkorlik bo'lgan).",
+      lines: [
+        {sp:"Professor", jp:"気候の変化を正確に予測するためには、海の温度を測ることが大切です。", uz:"Iqlim o'zgarishini aniq bashorat qilish uchun dengiz haroratini o'lchash muhim."},
+        {sp:"Professor", jp:"しかも、多くの場所で海の表面だけでなく、深さ1000メートルとか2000メートルのところの温度も測る必要があるのです。", uz:"Bundan tashqari, ko'plab joylarda dengiz yuzasidan tashqari, 1000 yoki 2000 metr chuqurlikdagi haroratni ham o'lchash kerak."},
+        {sp:"Professor", jp:"そのための計測器の開発が非常に難しかったんです。", uz:"Buning uchun o'lchov asbobini ishlab chiqish juda qiyin bo'ldi."},
+        {sp:"Professor", jp:"そして、さらに困難だったのは、いくつもの国から協力してもらうこと。", uz:"Va undan ham qiyini — bir nechta davlatdan hamkorlik olish bo'ldi."},
+        {sp:"Professor", jp:"それが実現して、ようやく世界中のデータを研究のために使えるようになりました。", uz:"U amalga oshgach, nihoyat butun dunyodagi ma'lumotlarni tadqiqot uchun ishlatadigan bo'ldik."},
+        {sp:"Professor", jp:"データは膨大な量となり、分析には時間もかかりますが、かなり正確な予測が行われるようになりました。", uz:"Ma'lumotlar juda katta hajmga aylandi, tahlilga vaqt ham ketadi, lekin ancha aniq bashorat qilinadigan bo'ldi."}
+      ],
+      vocab: [
+        {w:"気候", r:"きこう", m:"iqlim"},
+        {w:"変化", r:"へんか", m:"o'zgarish"},
+        {w:"正確", r:"せいかく", m:"aniq, to'g'ri"},
+        {w:"予測", r:"よそく", m:"bashorat, prognoz"},
+        {w:"測る", r:"はかる", m:"o'lchamoq"},
+        {w:"温度", r:"おんど", m:"harorat"},
+        {w:"表面", r:"ひょうめん", m:"yuza, sirt"},
+        {w:"深さ", r:"ふかさ", m:"chuqurlik"},
+        {w:"計測器", r:"けいそくき", m:"o'lchov asbobi"},
+        {w:"開発", r:"かいはつ", m:"ishlab chiqish, yaratish"},
+        {w:"非常に", r:"ひじょうに", m:"juda, o'ta"},
+        {w:"困難", r:"こんなん", m:"qiyinchilik, mushkullik"},
+        {w:"協力", r:"きょうりょく", m:"hamkorlik"},
+        {w:"実現", r:"じつげん", m:"amalga oshish"},
+        {w:"ようやく", r:"", m:"nihoyat, oxiri"},
+        {w:"膨大", r:"ぼうだい", m:"juda katta, ulkan"},
+        {w:"量", r:"りょう", m:"hajm, miqdor"},
+        {w:"分析", r:"ぶんせき", m:"tahlil"}
+      ],
+      grammar: [
+        {p:"〜ためには", e:"\"...qilish uchun (esa)\" (maqsad)."},
+        {p:"〜だけでなく", e:"\"faqat ...emas, balki ...ham\"."},
+        {p:"〜とか", e:"\"...kabi / taxminan ...\" (misol, taxmin)."},
+        {p:"〜必要がある", e:"\"...qilish kerak / zarur\"."},
+        {p:"〜のは、〜こと", e:"Ta'kidlash tuzilmasi: \"...gan narsa — bu ...\""},
+        {p:"〜てもらう", e:"\"(boshqalardan) ...qilib olish / qildirish\"."},
+        {p:"〜ようになる", e:"\"...adigan bo'lib qolmoq\" (qobiliyat/holat o'zgarishi)."},
+        {p:"〜となる", e:"\"...ga aylanmoq\" (rasmiy 〜になる)."}
+      ]
+    }
+  ]
+},
+
+{
+  mondai: "問題3",
+  desc: "概要理解 — Umumiy mazmunni tushunish. Avval savol bo'lmaydi: matnni eshiting, keyin savol va 1-4 variantni eshitib javob bering.",
+  items: [
+    {
+      n: "1",
+      setup: "大学で先生が授業の始まる前に学生に話しています。",
+      setupUz: "Universitetda o'qituvchi dars boshlanishidan oldin talabalarga gapirmoqda.",
+      q: "先生は何について話していますか。",
+      qUz: "O'qituvchi nima haqida gapiryapti?",
+      options: ["ボランティア参加の呼びかけ — ko'ngillilarni qatnashishga chaqirish", "環境問題を解決する大切さ — atrof-muhit muammosini hal qilish muhimligi", "イベント運営の難しさ — tadbir tashkil qilishning qiyinligi", "授業内容の変更 — dars mazmunining o'zgarishi"],
+      correct: 0,
+      answer: "1 — ボランティア参加の呼びかけ (ko'ngillilarni qatnashishga chaqirish).",
+      lines: [
+        {sp:"O'qituvchi", jp:"授業を始める前に聞いてもらいたいことがあります。", uz:"Darsni boshlashdan oldin eshitishingizni istagan narsam bor."},
+        {sp:"O'qituvchi", jp:"私は環境問題の解決に取り組んでいる団体のメンバーとして活動をしています。", uz:"Men atrof-muhit muammosini hal qilishga harakat qilayotgan tashkilot a'zosi sifatida faoliyat yuritaman."},
+        {sp:"O'qituvchi", jp:"団体では月に1回程度イベントを行っているのですが、先週末に予定されていたイベントが天候の影響で来週の日曜日に延期になってしまいました。", uz:"Tashkilotda oyiga taxminan 1 marta tadbir o'tkazamiz, lekin o'tgan dam olish kuniga rejalashtirilgan tadbir ob-havo ta'sirida keyingi yakshanbaga ko'chirildi."},
+        {sp:"O'qituvchi", jp:"そのため、本来お手伝いいただこうと思っていたボランティアの方々の参加が難しくなりました。", uz:"Shu sababli, dastlab yordam berishini mo'ljallagan ko'ngillilarning ishtiroki qiyinlashdi."},
+        {sp:"O'qituvchi", jp:"もしこの中に環境問題のイベント運営に興味がある人がいたら、授業の後にでもぜひ私に声をかけてください。", uz:"Agar shular orasida atrof-muhit tadbirini tashkil qilishga qiziquvchi bo'lsa, dars tugagach bo'lsa ham menga albatta murojaat qiling."}
+      ],
+      vocab: [
+        {w:"環境問題", r:"かんきょうもんだい", m:"atrof-muhit muammosi"},
+        {w:"解決", r:"かいけつ", m:"hal qilish, yechim"},
+        {w:"取り組む", r:"とりくむ", m:"shug'ullanmoq, harakat qilmoq"},
+        {w:"団体", r:"だんたい", m:"tashkilot, guruh"},
+        {w:"メンバー", r:"", m:"a'zo"},
+        {w:"程度", r:"ていど", m:"taxminan, daraja"},
+        {w:"天候", r:"てんこう", m:"ob-havo"},
+        {w:"影響", r:"えいきょう", m:"ta'sir"},
+        {w:"延期", r:"えんき", m:"kechiktirish, qoldirish"},
+        {w:"本来", r:"ほんらい", m:"dastlab, aslida, aslan"},
+        {w:"ボランティア", r:"", m:"ko'ngilli"},
+        {w:"運営", r:"うんえい", m:"boshqarish, tashkil qilish"},
+        {w:"呼びかけ", r:"よびかけ", m:"chaqiriq, murojaat"},
+        {w:"声をかける", r:"こえをかける", m:"murojaat qilmoq, gap qotmoq"}
+      ],
+      grammar: [
+        {p:"〜てもらいたい", e:"\"...qilishingizni istayman\"."},
+        {p:"〜として", e:"\"...sifatida\"."},
+        {p:"〜てしまいました", e:"\"...bo'lib qoldi\" (afsus, kutilmagan natija)."},
+        {p:"〜ようと思っていた", e:"\"...moqchi edim\" (rejalashtirilgan niyat)."},
+        {p:"〜たら", e:"\"agar ...sa\" (shart)."},
+        {p:"〜にでも", e:"\"...da bo'lsa ham\" (yengil taklif)."}
+      ]
+    },
+    {
+      n: "2",
+      setup: "テレビで医者が話しています。",
+      setupUz: "Televizorda shifokor gapirmoqda.",
+      q: "医者は何について話していますか。",
+      qUz: "Shifokor nima haqida gapiryapti?",
+      options: ["夏に行うと良い運動 — yozda qilish foydali mashqlar", "夏の体調不良とその原因 — yozdagi sog'liq yomonlashuvi va uning sabablari", "夏の睡眠不足を解消する方法 — yozgi uyqusizlikni bartaraf etish usuli", "夏を健康に過ごすための食事 — yozni sog'lom o'tkazish uchun ovqat"],
+      correct: 1,
+      answer: "2 — 夏の体調不良とその原因 (yozdagi sog'liq yomonlashuvi va uning sabablari).",
+      lines: [
+        {sp:"Shifokor", jp:"夏になると体がだるい、食欲がないといった症状が出やすくなります。", uz:"Yoz kelganda tana holsizligi, ishtaha yo'qligi kabi alomatlar oson paydo bo'ladi."},
+        {sp:"Shifokor", jp:"こういった症状は、例えば、暑い屋外と冷えた室内を行き来することで体温調節がうまくできなくなったり、また、汗をかくことで体の水分が不足気味になったりすることで起こると考えられています。", uz:"Bunday alomatlar, masalan, issiq tashqari va sovuq xona orasida qatnab yurish tufayli tana harorati boshqaruvi yaxshi ishlamay qolishi, shuningdek terlash tufayli tanada suv tanqisroq bo'lishi sababli paydo bo'ladi deb hisoblanadi."},
+        {sp:"Shifokor", jp:"また、寝苦しさによる睡眠不足でも、そうした症状が出やすくなります。", uz:"Yana, uxlash qiyinligi sabab uyqusizlikdan ham shunday alomatlar oson paydo bo'ladi."}
+      ],
+      vocab: [
+        {w:"だるい", r:"", m:"holsiz, madorsiz"},
+        {w:"食欲", r:"しょくよく", m:"ishtaha"},
+        {w:"症状", r:"しょうじょう", m:"alomat, simptom"},
+        {w:"屋外", r:"おくがい", m:"tashqari, ochiq havo"},
+        {w:"室内", r:"しつない", m:"xona ichi, ichkari"},
+        {w:"行き来", r:"いきき", m:"borib-kelish, qatnov"},
+        {w:"体温", r:"たいおん", m:"tana harorati"},
+        {w:"調節", r:"ちょうせつ", m:"boshqaruv, moslash, sozlash"},
+        {w:"汗をかく", r:"あせをかく", m:"terlamoq"},
+        {w:"水分", r:"すいぶん", m:"suv, namlik"},
+        {w:"不足", r:"ふそく", m:"tanqislik, yetishmaslik"},
+        {w:"〜気味", r:"ぎみ", m:"...mayl, ...roq (biroz holat)"},
+        {w:"寝苦しい", r:"ねぐるしい", m:"uxlash qiyin (issiqdan)"},
+        {w:"睡眠不足", r:"すいみんぶそく", m:"uyqusizlik"},
+        {w:"原因", r:"げんいん", m:"sabab"}
+      ],
+      grammar: [
+        {p:"〜になると", e:"\"...bo'lganda / ...kelganda\"."},
+        {p:"〜といった", e:"\"...kabi, ...singari\" (misollar)."},
+        {p:"〜やすくなる", e:"\"...osonlashmoq / oson sodir bo'lmoq\"."},
+        {p:"〜ことで", e:"\"...tufayli / ...orqali\" (sabab/vosita)."},
+        {p:"〜たり〜たりする", e:"Sabab/misollarni sanash."},
+        {p:"〜気味", e:"\"biroz ...mayli\". 不足気味 = biroz tanqis."},
+        {p:"〜と考えられている", e:"\"...deb hisoblanadi\" (umumiy fikr)."}
+      ]
+    },
+
+    {
+      n: "3",
+      setup: "テレビで小学生の女の子と、今、宇宙にいる宇宙飛行士が話しています。",
+      setupUz: "Televizorda boshlang'ich maktab qizi va hozir kosmosda turgan kosmonavt suhbatlashmoqda.",
+      q: "宇宙飛行士は何について話していますか。",
+      qUz: "Kosmonavt nima haqida gapiryapti?",
+      options: ["無重力の仕組み — vaznsizlikning mexanizmi", "宇宙で行う実験 — kosmosda o'tkaziladigan tajriba", "宇宙飛行士の生活 — kosmonavtning turmushi", "宇宙での体の変化 — kosmosda tananing o'zgarishi"],
+      correct: 3,
+      answer: "4 — 宇宙での体の変化 (kosmosda tananing o'zgarishi: bo'y uzayadi, yuz dumaloqlashadi, oyoq tagi yumshaydi).",
+      lines: [
+        {sp:"Kosmonavt", jp:"これは宇宙飛行士のホンダです。", uz:"Bu — kosmonavt Honda."},
+        {sp:"Qizcha", jp:"えっと、質問があります。宇宙は重力がないと聞いたことがありますが、どんな感じですか?", uz:"Eee, savolim bor. Kosmosda tortishish kuchi yo'q deb eshitganman, qanaqa his bo'ladi?"},
+        {sp:"Kosmonavt", jp:"はい。宇宙には重力がありません。ですから私は今、無重力の中にいます。体が床から浮きます。背骨の骨と骨がつながっているところが少し伸びて、1センチくらい背が伸びるんですよ。", uz:"Ha. Kosmosda tortishish kuchi yo'q. Shuning uchun men hozir vaznsizlikdaman. Tanam poldan ko'tarilib turadi. Umurtqa suyaklari ulangan joy biroz cho'zilib, 1 sm chamasi bo'y uzayadi."},
+        {sp:"Qizcha", jp:"わあ、私も宇宙飛行士になってそういう体験してみたいです。", uz:"Voy, men ham kosmonavt bo'lib, shunday tajribani his qilib ko'rgim keladi."},
+        {sp:"Kosmonavt", jp:"ええ、ぜひなってください。それから顔が丸くなるんですよ。地球では重力で下に引っ張られて下半身に行っていた血液などが上半身に行きやすくなるので、他には足の裏の皮が柔らかくなります。これは地面に足をつけて歩かないからですね。", uz:"Ha, albatta bo'ling. Yana, yuz dumaloqlashadi. Yerda tortishish kuchi bilan pastga tortilib pastki tanaga boradigan qon va boshqalar yuqori tanaga oson boradigan bo'ladi; bundan tashqari, oyoq tagi terisi yumshaydi. Bu — yerga oyoq qo'yib yurilmagani uchun."},
+        {sp:"Qizcha", jp:"へえ、そうなんですね。", uz:"Voy, shundaymi-da."}
+      ],
+      vocab: [
+        {w:"宇宙", r:"うちゅう", m:"kosmos, koinot"},
+        {w:"宇宙飛行士", r:"うちゅうひこうし", m:"kosmonavt"},
+        {w:"重力", r:"じゅうりょく", m:"tortishish kuchi, gravitatsiya"},
+        {w:"無重力", r:"むじゅうりょく", m:"vaznsizlik"},
+        {w:"浮く", r:"うく", m:"ko'tarilmoq, suzib turmoq"},
+        {w:"床", r:"ゆか", m:"pol"},
+        {w:"背骨", r:"せぼね", m:"umurtqa pog'onasi"},
+        {w:"骨", r:"ほね", m:"suyak"},
+        {w:"つながる", r:"", m:"ulanmoq, bog'lanmoq"},
+        {w:"伸びる", r:"のびる", m:"cho'zilmoq, uzaymoq"},
+        {w:"背", r:"せ", m:"bo'y, qomat"},
+        {w:"引っ張る", r:"ひっぱる", m:"tortmoq"},
+        {w:"下半身", r:"かはんしん", m:"pastki tana"},
+        {w:"上半身", r:"じょうはんしん", m:"yuqori tana"},
+        {w:"血液", r:"けつえき", m:"qon"},
+        {w:"足の裏", r:"あしのうら", m:"oyoq tagi, tovon"},
+        {w:"皮", r:"かわ", m:"teri, po'st"},
+        {w:"柔らかい", r:"やわらかい", m:"yumshoq"},
+        {w:"地面", r:"じめん", m:"yer yuzasi, zamin"}
+      ],
+      grammar: [
+        {p:"〜と聞いたことがある", e:"\"...deb eshitganman\" (eshitilgan tajriba)."},
+        {p:"〜てみたい", e:"\"...qilib ko'rgim keladi\"."},
+        {p:"〜やすくなる", e:"\"...oson bo'lib qoladi\"."},
+        {p:"〜ので", e:"\"...gani uchun\" (sabab)."},
+        {p:"〜からですね", e:"\"...gani uchun-da\" (sababni tushuntirish)."}
+      ]
+    },
+    {
+      n: "4",
+      setup: "高校の卒業生が集まる会で、校長が話しています。",
+      setupUz: "Maktab bitiruvchilari yig'ilgan tadbirda direktor gapirmoqda.",
+      q: "校長が言いたいことは何ですか。",
+      qUz: "Direktor nimani aytmoqchi?",
+      options: ["社会と教育の変化 — jamiyat va ta'limning o'zgarishi", "新しい校舎のイメージ — yangi binoning ko'rinishi", "卒業生の活躍 — bitiruvchilarning yutuqlari", "新校舎のための寄付の依頼 — yangi bino uchun xayriya so'rovi"],
+      correct: 3,
+      answer: "4 — 新校舎のための寄付の依頼 (yangi o'quv binosi uchun xayriya/ehson so'rovi).",
+      lines: [
+        {sp:"Direktor", jp:"本学園は再来年、創立100周年を迎えるにあたり、社会の変化に対応した教育が行える新校舎の建設を予定しております。", uz:"Maktabimiz keyingi yildan keyingi yili tashkil etilganiga 100 yil to'lishini nishonlash munosabati bilan, jamiyat o'zgarishiga mos ta'lim bera oladigan yangi o'quv binosi qurishni rejalashtirmoqda."},
+        {sp:"Direktor", jp:"代々の卒業生の皆様には日頃からご支援いただいておりますが、学園の未来に対し改めてご寄付という形でご協力いただければ幸いです。", uz:"Avlodlar davomidagi bitiruvchilarimiz doimo qo'llab-quvvatlab keladi, lekin maktab kelajagi uchun yana bir bor xayriya (ehson) shaklida hamkorlik qilsangiz, mamnun bo'lardik."},
+        {sp:"Direktor", jp:"ご協力いただいた方には、新しい校舎1階の壁にお名前を入れさせていただきます。", uz:"Hamkorlik qilganlarning ismini yangi binoning 1-qavat devoriga yozib qo'yamiz."},
+        {sp:"Direktor", jp:"ぜひ100周年を皆様とお祝いできればと思います。", uz:"100 yillikni siz bilan birga nishonlay olsak, deb umid qilamiz."}
+      ],
+      vocab: [
+        {w:"学園", r:"がくえん", m:"maktab, o'quv yurti"},
+        {w:"再来年", r:"さらいねん", m:"keyingi yildan keyingi yil"},
+        {w:"創立", r:"そうりつ", m:"tashkil etish, ta'sis"},
+        {w:"周年", r:"しゅうねん", m:"yillik (sana)"},
+        {w:"迎える", r:"むかえる", m:"kutib olmoq, qarshi olmoq"},
+        {w:"〜にあたり", r:"", m:"...munosabati bilan, ...oldidan"},
+        {w:"対応", r:"たいおう", m:"mos kelish, javob berish"},
+        {w:"校舎", r:"こうしゃ", m:"o'quv binosi"},
+        {w:"建設", r:"けんせつ", m:"qurilish"},
+        {w:"代々", r:"だいだい", m:"avlodma-avlod"},
+        {w:"卒業生", r:"そつぎょうせい", m:"bitiruvchi"},
+        {w:"日頃", r:"ひごろ", m:"odatda, doimo"},
+        {w:"支援", r:"しえん", m:"yordam, qo'llab-quvvatlash"},
+        {w:"改めて", r:"あらためて", m:"yana bir bor, qaytadan"},
+        {w:"寄付", r:"きふ", m:"xayriya, ehson, hadya"},
+        {w:"幸い", r:"さいわい", m:"mamnun, baxtli (rasmiy iltimosda)"},
+        {w:"壁", r:"かべ", m:"devor"},
+        {w:"祝う", r:"いわう", m:"nishonlamoq, tabriklamoq"}
+      ],
+      grammar: [
+        {p:"〜にあたり", e:"\"...munosabati bilan / ...oldidan\" (rasmiy)."},
+        {p:"〜ております", e:"Kamtarona 〜ている: \"...qilib kelmoqdamiz\"."},
+        {p:"〜いただく", e:"Kamtarona: \"(siz) ...qilib berishingiz\"."},
+        {p:"〜ければ幸いです", e:"\"...sangiz, mamnun bo'lardik\" (juda muloyim iltimos)."},
+        {p:"〜させていただきます", e:"Juda muloyim \"(ijozatingiz bilan) ...qilamiz\"."}
+      ]
+    },
+    {
+      n: "5",
+      setup: "市民向けのセミナーで鳥の専門家が話しています。",
+      setupUz: "Fuqarolarga mo'ljallangan seminarda qushlar mutaxassisi gapirmoqda.",
+      q: "鳥の専門家は、カラスの何について話していますか。",
+      qUz: "Qushlar mutaxassisi qarg'aning nimasi haqida gapiryapti?",
+      options: ["種類によって鳴き方が違うこと — turiga qarab sayrash usuli har xilligi", "鳴き声による被害と対策 — sayrash keltirgan zarar va choralar", "鳴き声を出す仕組み — ovoz chiqarish mexanizmi", "鳴き声に意味があること — sayrashning ma'noga ega ekani"],
+      correct: 3,
+      answer: "4 — 鳴き声に意味があること (qarg'aning sayrashi ma'noga ega: muloqot qiladi, oziq joyini xabar beradi).",
+      lines: [
+        {sp:"Mutaxassis", jp:"私たちに身近な鳥、カラスですが、ゴミを荒らしたり鳴き声がうるさいなど迷惑な存在で、生き物としてはあまり関心を持てないかもしれませんね。", uz:"Bizga tanish qush — qarg'a — axlatni titkilash, sayrashi shovqinli kabi sabablarga ko'ra xalaqit beruvchi mavjudot, jonzot sifatida unchalik qiziqish uyg'otmasligi mumkin."},
+        {sp:"Mutaxassis", jp:"そのカラスですが、カラスの仲間は世界に約40種類、そのうち主に2種が年間を通して日本各地で見られます。", uz:"O'sha qarg'aga kelsak: qarg'asimonlar dunyoda taxminan 40 tur, shulardan asosan 2 turi yil davomida Yaponiyaning turli joylarida ko'rinadi."},
+        {sp:"Mutaxassis", jp:"カラスの鳴き声を観察したところ、十数種類の鳴き方があり、鳴き合うことで同じ群れの仲間か確かめたり、相手との距離や飛んでいる方向を確認したりして、コミュニケーションをとっていることがわかりました。", uz:"Qarg'aning sayrashini kuzatganimizda, o'n necha xil sayrash usuli borligi; o'zaro sayrashish orqali bir to'da a'zosimi-yo'qmi tekshirishi, qarshi tomon bilan masofa va uchish yo'nalishini aniqlashi — ya'ni muloqot qilishi ma'lum bo'ldi."},
+        {sp:"Mutaxassis", jp:"また、連続して鳴く場合は、食料の場所を仲間に知らせていることが明らかになりました。", uz:"Yana, ketma-ket sayraganda, oziq-ovqat joyini hamrohlariga xabar berishi aniqlandi."},
+        {sp:"Mutaxassis", jp:"鳴き声を上手に使っているんですね。", uz:"Sayrashidan mohirona foydalanarkan-a."}
+      ],
+      vocab: [
+        {w:"市民向け", r:"しみんむけ", m:"fuqarolarga mo'ljallangan"},
+        {w:"専門家", r:"せんもんか", m:"mutaxassis"},
+        {w:"カラス", r:"", m:"qarg'a"},
+        {w:"身近", r:"みぢか", m:"yaqin, tanish"},
+        {w:"荒らす", r:"あらす", m:"titkilash, ag'dar-to'ntar qilish"},
+        {w:"鳴き声", r:"なきごえ", m:"sayrash, qush ovozi"},
+        {w:"迷惑", r:"めいわく", m:"xalaqit, bezovta"},
+        {w:"存在", r:"そんざい", m:"mavjudot, borliq"},
+        {w:"関心", r:"かんしん", m:"qiziqish, e'tibor"},
+        {w:"仲間", r:"なかま", m:"hamroh, to'dadosh, turdosh"},
+        {w:"種類", r:"しゅるい", m:"tur, xil"},
+        {w:"観察", r:"かんさつ", m:"kuzatish"},
+        {w:"群れ", r:"むれ", m:"to'da, gala"},
+        {w:"確かめる", r:"たしかめる", m:"tekshirmoq, aniqlamoq"},
+        {w:"距離", r:"きょり", m:"masofa"},
+        {w:"方向", r:"ほうこう", m:"yo'nalish"},
+        {w:"確認", r:"かくにん", m:"tasdiqlash, aniqlash"},
+        {w:"連続", r:"れんぞく", m:"ketma-ketlik, uzluksiz"},
+        {w:"食料", r:"しょくりょう", m:"oziq-ovqat"},
+        {w:"知らせる", r:"しらせる", m:"xabar bermoq, ogohlantirmoq"},
+        {w:"明らか", r:"あきらか", m:"aniq, ravshan"},
+        {w:"被害", r:"ひがい", m:"zarar, talofat"},
+        {w:"対策", r:"たいさく", m:"chora, qarshi tadbir"},
+        {w:"仕組み", r:"しくみ", m:"mexanizm, tuzilish"}
+      ],
+      grammar: [
+        {p:"〜たり〜たり〜など", e:"Misollarni ochiq sanash: \"...lab, ...lab kabi\"."},
+        {p:"〜として", e:"\"...sifatida\"."},
+        {p:"〜かもしれません", e:"\"...bo'lishi mumkin\"."},
+        {p:"〜を通して", e:"\"...davomida / ...orqali\". 年間を通して = yil davomida."},
+        {p:"〜たところ", e:"\"...qilganimda (natijada ma'lum bo'ldiki)\"."},
+        {p:"〜こと(が)わかった / 明らかになった", e:"\"...ekani ma'lum bo'ldi / aniqlandi\"."},
+        {p:"鳴き合う(〜合う)", e:"〜合う = \"o'zaro / bir-biriga ...moq\"."}
+      ]
+    }
+  ]
+},
+
+{
+  mondai: "問題4",
+  desc: "即時応答 — Tezkor javob. Qog'ozda hech narsa yo'q. Avval bitta gap eshitiladi, keyin 1-3 javobdan eng mosini tanlaysiz. (Audiyo shu yerda uzilib qolgan.)",
+  items: [
+    {
+      n: "—",
+      setup: "問題4の説明",
+      setupUz: "問題4 ning yo'riqnomasi.",
+      q: "問題4ではどう答えますか。",
+      qUz: "問題4 da qanday javob beriladi?",
+      answer: "Qisqa gap (so'rov, taklif, izoh) eshitilgach, unga eng tabiiy javobni 1-3 dan tanlaysiz. Yozuvda bu qism to'liq eshitilmagan.",
+      lines: [
+        {sp:"E'lon", jp:"問題4では、問題用紙に何も印刷されていません。", uz:"問題4 da savol qog'ozida hech narsa bosilmagan."},
+        {sp:"E'lon", jp:"まず、文を聞いてください。それから、(1から3の中から最も良いものを一つ選んでください)。", uz:"Avval gapni eshiting. Keyin (1-3 ichidan eng mosini bittasini tanlang). — Audiyo shu yerda tugagan."}
+      ],
+      vocab: [
+        {w:"印刷", r:"いんさつ", m:"bosma, chop etish"},
+        {w:"文", r:"ぶん", m:"gap, jumla"},
+        {w:"選ぶ", r:"えらぶ", m:"tanlamoq"},
+        {w:"即時応答", r:"そくじおうとう", m:"tezkor javob (qism nomi)"}
+      ],
+      grammar: [
+        {p:"〜てください", e:"\"...qiling\" (xushmuomala buyruq)."},
+        {p:"〜の中から〜を選ぶ", e:"\"...ichidan ...ni tanlamoq\"."},
+        {p:"最も〜(もっとも)", e:"\"eng ...\" (rasmiy üstünlik darajasi)."}
+      ]
+    }
+  ]
+}
+];
+
+// ====== RENDER ======
+const tabsEl = document.getElementById('tabs');
+const contentEl = document.getElementById('content');
+let current = 0;
+
+function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function renderTabs(){
+  tabsEl.innerHTML = DATA.map((m,i)=>
+    `<button class="${i===current?'active':''}" onclick="selectTab(${i})">${esc(m.mondai)}</button>`
+  ).join('');
+}
+
+function selectTab(i){current=i;renderTabs();renderContent();window.scrollTo({top:0,behavior:'smooth'});}
+
+function renderContent(){
+  const m = DATA[current];
+  let html = `<p style="color:var(--muted);font-size:13px;margin-bottom:14px">${esc(m.desc)}</p>`;
+  m.items.forEach((it,idx)=>{
+    const open = idx===0 ? 'open' : '';
+    let opts = '';
+    if(it.options){
+      opts = '<div class="options">' + it.options.map((o,oi)=>
+        `<div class="opt ${oi===it.correct?'correct':''}">${oi+1}. ${esc(o)} ${oi===it.correct?'✓':''}</div>`
+      ).join('') + '</div>';
+    }
+    const lines = it.lines.map(l=>
+      `<div class="line"><span class="speaker">${esc(l.sp)}</span>`+
+      `<span class="jp">${esc(l.jp)}</span>`+
+      `<span class="uz">${esc(l.uz)}</span></div>`
+    ).join('');
+    const voc = it.vocab && it.vocab.length ? (
+      `<div class="voc-sec"><div class="sec-title">📖 語彙 — Lug'at</div>`+
+      `<table class="voc"><thead><tr><th>Soʻz</th><th>Oʻqilishi</th><th>Maʼnosi</th></tr></thead><tbody>`+
+      it.vocab.map(v=>`<tr><td class="w">${esc(v.w)}</td><td class="r">${esc(v.r)}</td><td>${esc(v.m)}</td></tr>`).join('')+
+      `</tbody></table></div>`
+    ) : '';
+    const gram = it.grammar && it.grammar.length ? (
+      `<div class="gram-sec"><div class="sec-title">🧩 文法 — Grammatika</div>`+
+      it.grammar.map(g=>`<div class="gram"><div class="gp">${esc(g.p)}</div><div class="ge">${esc(g.e)}</div></div>`).join('')+
+      `</div>`
+    ) : '';
+
+    html += `<div class="qcard ${open}">
+      <div class="qhead" onclick="this.parentNode.classList.toggle('open')">
+        <div><span class="num">${esc(it.n)}</span><span class="title">${esc(it.setup)}</span>
+        <div class="setup">${esc(it.setupUz)}</div></div>
+        <span class="arrow">▶</span>
+      </div>
+      <div class="qbody">
+        <div class="question-box"><span class="lbl">❓ SAVOL</span>${esc(it.q)}<div class="uzq">${esc(it.qUz)}</div></div>
+        ${opts}
+        <div class="answer-box ${ansHidden?'hidden':''}" onclick="this.classList.toggle('hidden')">
+          <span class="lbl">✅ JAVOB</span><span class="ans-text">${esc(it.answer)}</span></div>
+        <div class="sec-title">💬 会話 — Dialog (gapma-gap)</div>
+        ${lines}
+        ${voc}
+        ${gram}
+      </div>
+    </div>`;
+  });
+  contentEl.innerHTML = html;
+}
+
+let ansHidden = false;
+function toggle(kind){
+  const cls = 'hide-'+kind;
+  document.body.classList.toggle(cls);
+  document.getElementById('t-'+kind).classList.toggle('active');
+}
+function toggleAns(){
+  ansHidden = !ansHidden;
+  document.getElementById('t-ans').textContent = ansHidden ? '👁️ Javoblarni ko‘rsat' : '🙈 Javoblarni yashir';
+  renderContent();
+}
+function expandAll(open){
+  document.querySelectorAll('.qcard').forEach(c=>c.classList.toggle('open',open));
+}
+
+renderTabs();
+renderContent();
+</script>
+</body>
+</html>
