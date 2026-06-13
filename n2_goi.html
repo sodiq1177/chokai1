@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>N2 聴解 語彙 — Lug'at o'rganish ilovasi</title>
+<style>
+  :root{
+    --bg:#0f1220; --card:#1a1f35; --card2:#222842; --accent:#ff7a59;
+    --accent2:#4fc3f7; --green:#5dd56b; --red:#ff6b6b; --txt:#e9ecf5;
+    --muted:#9aa3c0; --jp:#ffd980; --line:#2c3350;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:"Hiragino Sans","Yu Gothic",-apple-system,"Segoe UI",sans-serif;
+    background:linear-gradient(160deg,#0f1220,#171c30);color:var(--txt);line-height:1.6;padding:0 0 80px}
+  header{position:sticky;top:0;z-index:30;background:rgba(15,18,32,.95);
+    backdrop-filter:blur(8px);border-bottom:1px solid var(--line);padding:12px 16px}
+  header h1{font-size:17px;font-weight:700}
+  header p{font-size:11px;color:var(--muted);margin-top:2px}
+  .wrap{max-width:760px;margin:0 auto;padding:0 14px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:2px}
+  .tabs button{background:var(--card2);color:var(--muted);border:1px solid var(--line);
+    padding:7px 12px;border-radius:10px;font-size:13px;cursor:pointer;font-weight:600;white-space:nowrap}
+  .tabs button.active{background:var(--accent2);color:#06202b;border-color:var(--accent2)}
+  .panel{margin-top:16px}
+  .hidden{display:none!important}
+
+  /* progress */
+  .progress{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:14px}
+  .bar{height:10px;background:var(--card2);border-radius:6px;overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--accent2));width:0}
+  .progress .nums{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}
+
+  /* controls */
+  .controls{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center}
+  .controls input,.controls select{background:var(--card2);color:var(--txt);border:1px solid var(--line);
+    border-radius:10px;padding:8px 10px;font-size:13px;outline:none}
+  .controls input{flex:1;min-width:140px}
+  .seg{display:flex;gap:4px;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .seg button{background:transparent;color:var(--muted);border:none;padding:6px 10px;border-radius:8px;font-size:12px;cursor:pointer;font-weight:600}
+  .seg button.active{background:var(--accent);color:#1a1020}
+
+  /* word row */
+  .word{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .word.known{border-color:#2e6b3a;background:#15291b}
+  .word .top{display:flex;align-items:center;gap:10px}
+  .word .kanji{font-size:19px;color:var(--jp);font-weight:700}
+  .word.known .kanji{color:var(--green)}
+  .word .read{font-size:12px;color:var(--accent2)}
+  .word .mean{font-size:14px;flex:1}
+  .word .src{font-size:10px;color:var(--muted);background:var(--card2);border-radius:6px;padding:1px 6px;white-space:nowrap}
+  .word .know-btn{border:1px solid var(--line);background:var(--card2);color:var(--muted);
+    border-radius:20px;padding:5px 12px;font-size:12px;cursor:pointer;font-weight:700;white-space:nowrap}
+  .word.known .know-btn{background:var(--green);color:#06250d;border-color:var(--green)}
+  .word .ex{font-size:12.5px;color:var(--muted);margin-top:7px;border-top:1px dashed var(--line);padding-top:7px;cursor:pointer}
+  .word .ex .exjp{color:var(--jp)}
+  .word .ex .exuz{display:block;margin-top:2px}
+  ruby rt{font-size:.55em;color:var(--accent2)}
+
+  /* flashcard */
+  .fc-wrap{display:flex;flex-direction:column;align-items:center;gap:14px}
+  .flashcard{width:100%;min-height:260px;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:24px;cursor:pointer;text-align:center;position:relative}
+  .flashcard .hint{position:absolute;top:10px;right:14px;font-size:11px;color:var(--muted)}
+  .flashcard .front-kanji{font-size:46px;color:var(--jp);font-weight:800;line-height:1.2}
+  .flashcard .back{display:none;width:100%}
+  .flashcard.flipped .front-kanji{display:none}
+  .flashcard.flipped .back{display:block}
+  .flashcard .b-read{font-size:18px;color:var(--accent2);font-weight:700}
+  .flashcard .b-kanji{font-size:30px;color:var(--jp);font-weight:800;margin-top:2px}
+  .flashcard .b-mean{font-size:18px;margin:12px 0;color:var(--txt)}
+  .flashcard .b-ex{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:12px;margin-top:6px}
+  .flashcard .b-ex .ejp{color:var(--jp);font-size:15px}
+  .flashcard .b-ex .euz{display:block;margin-top:4px}
+  .fc-actions{display:flex;gap:10px;width:100%}
+  .fc-actions button{flex:1;border:none;border-radius:12px;padding:14px;font-size:14px;font-weight:700;cursor:pointer}
+  .btn-no{background:var(--red);color:#3a0d0d}
+  .btn-yes{background:var(--green);color:#06250d}
+  .fc-nav{display:flex;gap:10px;width:100%}
+  .fc-nav button{flex:1;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;cursor:pointer}
+  .fc-count{font-size:13px;color:var(--muted)}
+
+  /* quiz */
+  .quiz-q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center;margin-bottom:14px}
+  .quiz-q .qjp{font-size:34px;color:var(--jp);font-weight:800}
+  .quiz-q .qread{font-size:14px;color:var(--accent2);margin-top:4px}
+  .quiz-q .quz{font-size:22px;color:var(--txt);font-weight:700}
+  .quiz-q .qlabel{font-size:11px;color:var(--muted);letter-spacing:1px;display:block;margin-bottom:8px}
+  .opts{display:flex;flex-direction:column;gap:8px}
+  .opts button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:12px;
+    padding:14px;font-size:15px;cursor:pointer;text-align:left;transition:.1s}
+  .opts button .jp{color:var(--jp);font-weight:700}
+  .opts button.correct{background:#16361d;border-color:var(--green);color:var(--green)}
+  .opts button.wrong{background:#3a1414;border-color:var(--red);color:var(--red)}
+  .opts button:disabled{cursor:default;opacity:.85}
+  .quiz-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:13px;color:var(--muted)}
+  .quiz-next{width:100%;margin-top:12px;background:var(--accent);color:#1a1020;border:none;border-radius:12px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+  .score{color:var(--green);font-weight:700}
+
+  /* stats */
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .stat-box .n{font-size:30px;font-weight:800;color:var(--accent2)}
+  .stat-box .n.green{color:var(--green)}
+  .stat-box .n.orange{color:var(--accent)}
+  .stat-box .l{font-size:12px;color:var(--muted);margin-top:4px}
+  .danger{width:100%;margin-top:16px;background:transparent;color:var(--red);border:1px solid var(--red);border-radius:12px;padding:12px;font-size:13px;font-weight:700;cursor:pointer}
+  .note{font-size:12px;color:var(--muted);margin-top:14px;text-align:center;line-height:1.7}
+  .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
+  .toggle-only{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px}
+  .toggle-only input{width:18px;height:18px}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>N2 聴解 語彙 — Lug'at trenajyori</h1>
+    <p>Barcha so'zlar · Bildim/Bilmadim · Fleshkard · JLPT test · Furigana</p>
+    <div class="tabs" id="tabs"></div>
+  </div>
+</header>
+<div class="wrap">
+  <div id="panel-list" class="panel"></div>
+  <div id="panel-flash" class="panel hidden"></div>
+  <div id="panel-q1" class="panel hidden"></div>
+  <div id="panel-q2" class="panel hidden"></div>
+  <div id="panel-stats" class="panel hidden"></div>
+</div>
+<script>
+const WORDS = [
+
+{w:`留学生`,r:`りゅうがくせい`,m:`chet ellik talaba`,ex:`先輩の留学生がオリエンテーションに来てくれた。`,exu:`Katta kursdagi chet ellik talabalar orientatsiyaga kelishdi.`,src:`1-1`},
+{w:`新入生`,r:`しんにゅうせい`,m:`yangi / birinchi kurs talabasi`,ex:`新入生にも良い刺激になると思う。`,exu:`Yangi talabalarga ham yaxshi turtki bo'ladi.`,src:`1-1`},
+{w:`件`,r:`けん`,m:`masala, ish, mavzu`,ex:`オリエンテーションの件で話があります。`,exu:`Orientatsiya masalasida gap bor.`,src:`1-1`},
+{w:`先輩`,r:`せんぱい`,m:`katta (kursdosh), oqsoqol`,ex:`先輩からサークルの話を聞きました。`,exu:`Kattalardan to'garak haqida eshitdim.`,src:`1-1`},
+{w:`体験`,r:`たいけん`,m:`tajriba, boshdan kechirish`,ex:`自分の体験を話してくれた。`,exu:`O'z tajribasini gapirib berdi.`,src:`1-1`},
+{w:`サークル`,r:``,m:`to'garak, klub`,ex:`サークルやアルバイトで忙しい。`,exu:`To'garak va ish bilan band.`,src:`1-1`},
+{w:`アルバイト`,r:``,m:`yon ish, vaqtinchalik ish`,ex:`アルバイトで忙しい中でも勉強を頑張る。`,exu:`Ish bilan band bo'lsa ham o'qishga tirishadi.`,src:`1-1`},
+{w:`優秀`,r:`ゆうしゅう`,m:`a'lo, zo'r`,ex:`優秀な成績だということで。`,exu:`A'lo baholi bo'lgani uchun.`,src:`1-1`},
+{w:`成績`,r:`せいせき`,m:`baho, natija`,ex:`優秀な成績だ。`,exu:`A'lo bahoga ega.`,src:`1-1`},
+{w:`進め方`,r:`すすめかた`,m:`olib borish / yuritish usuli`,ex:`勉強の進め方を紹介してほしい。`,exu:`O'qish usulini tanishtirishingizni istayman.`,src:`1-1`},
+{w:`工夫`,r:`くふう`,m:`hiyla-tadbir, aql ishlatish`,ex:`勉強の工夫について紹介する。`,exu:`O'qishdagi hiyla-tadbirlar haqida tanishtirish.`,src:`1-1`},
+{w:`紹介`,r:`しょうかい`,m:`tanishtirish`,ex:`勉強の進め方を紹介してほしいんです。`,exu:`O'qish usulini tanishtirishingizni istardim.`,src:`1-1`},
+{w:`刺激`,r:`しげき`,m:`turtki, rag'bat`,ex:`新入生にも良い刺激になる。`,exu:`Yangi talabalarga yaxshi turtki bo'ladi.`,src:`1-1`},
+{w:`役に立つ`,r:`やくにたつ`,m:`foydali bo'lmoq, asqotmoq`,ex:`私でお役に立てるなら引き受けます。`,exu:`Foydam tegsa, olaman.`,src:`1-1`},
+{w:`引き受ける`,r:`ひきうける`,m:`bo'yniga olmoq, qabul qilmoq`,ex:`引き受けさせてもらいます。`,exu:`Bajonidil olaman.`,src:`1-1`},
+{w:`就職`,r:`しゅうしょく`,m:`ishga joylashish`,ex:`就職について相談したい。`,exu:`Ishga joylashish haqida maslahatlashmoqchiman.`,src:`1-1`},
+{w:`担当`,r:`たんとう`,m:`mas'ul bo'lish, biriktirilish`,ex:`他の学生が担当してくれる。`,exu:`Boshqa talabalar olib boradi.`,src:`1-1`},
+{w:`農家`,r:`のうか`,m:`dehqon, fermer xo'jaligi`,ex:`農家で女の人と話している。`,exu:`Fermada ayol bilan gaplashyapti.`,src:`1-2`},
+{w:`作業`,r:`さぎょう`,m:`ish, operatsiya, mehnat`,ex:`まずどんな作業をしますか。`,exu:`Avval qanday ishni qiladi?`,src:`1-2`},
+{w:`農作業`,r:`のうさぎょう`,m:`dehqonchilik ishi`,ex:`農作業はしたことありますか。`,exu:`Dehqonchilik ishi qilib ko'rganmisiz?`,src:`1-2`},
+{w:`祖父`,r:`そふ`,m:`bobo`,ex:`祖父が庭で野菜を作っていた。`,exu:`Bobom hovlida sabzavot yetishtirardi.`,src:`1-2`},
+{w:`耕す`,r:`たがやす`,m:`tuproq chopmoq, haydamoq`,ex:`土を耕したり種をまいたりした。`,exu:`Tuproq chopdim va urug' sepdim.`,src:`1-2`},
+{w:`種をまく`,r:`たねをまく`,m:`urug' sepmoq`,ex:`ほうれん草の種をまく。`,exu:`Ismaloq urug'i sepamiz.`,src:`1-2`},
+{w:`全く`,r:`まったく`,m:`butunlay, mutlaqo`,ex:`全く初めてじゃないんですね。`,exu:`Butunlay yangi emassiz-da.`,src:`1-2`},
+{w:`栽培`,r:`さいばい`,m:`yetishtirish, parvarish`,ex:`いろんな野菜を栽培している。`,exu:`Turli sabzavot yetishtiramiz.`,src:`1-2`},
+{w:`時期`,r:`じき`,m:`davr, mavsum, payt`,ex:`今の時期ネギの収穫をやっている。`,exu:`Hozirgi mavsumda piyoz yig'amiz.`,src:`1-2`},
+{w:`収穫`,r:`しゅうかく`,m:`hosil yig'ish`,ex:`収穫は明日機械でする。`,exu:`Hosilni ertaga mashina bilan yig'amiz.`,src:`1-2`},
+{w:`雑草`,r:`ざっそう`,m:`begona o't`,ex:`畑の雑草を抜く。`,exu:`Daladagi begona o'tlarni yulamiz.`,src:`1-2`},
+{w:`抜く`,r:`ぬく`,m:`yulmoq, sug'urmoq`,ex:`余計な草を抜いておく。`,exu:`Ortiqcha o'tni yulib qo'yamiz.`,src:`1-2`},
+{w:`機械`,r:`きかい`,m:`mashina, mexanizm`,ex:`草が機械に絡まってしまう。`,exu:`O't mashinaga o'ralashib qoladi.`,src:`1-2`},
+{w:`余計`,r:`よけい`,m:`ortiqcha, keraksiz`,ex:`余計な草を抜く。`,exu:`Ortiqcha o'tni yulamiz.`,src:`1-2`},
+{w:`絡まる`,r:`からまる`,m:`o'ralashmoq, chigallashmoq`,ex:`草が機械に絡まる。`,exu:`O't mashinaga o'ralashadi.`,src:`1-2`},
+{w:`ほうれん草`,r:`ほうれんそう`,m:`ismaloq`,ex:`隣の畑にほうれん草の種をまく。`,exu:`Yondagi dalaga ismaloq sepamiz.`,src:`1-2`},
+{w:`済む`,r:`すむ`,m:`tugamoq, hal bo'lmoq`,ex:`土を耕すのは済んでいる。`,exu:`Tuproq chopish tugatilgan.`,src:`1-2`},
+{w:`立ち上げ`,r:`たちあげ`,m:`ishga tushirish, boshlash`,ex:`ビジネスの立ち上げ方のセミナー。`,exu:`Biznesni boshlash seminari.`,src:`1-3`},
+{w:`申し込み`,r:`もうしこみ`,m:`ariza, ro'yxatdan o'tish`,ex:`セミナーの申し込みをした。`,exu:`Seminarga yozildim.`,src:`1-3`},
+{w:`受講料`,r:`じゅこうりょう`,m:`kurs to'lovi`,ex:`受講料の支払いはカードが必要。`,exu:`Kurs to'lovi uchun karta kerak.`,src:`1-3`},
+{w:`支払い`,r:`しはらい`,m:`to'lov, to'lash`,ex:`支払いが済んだ用紙の写真。`,exu:`To'lov tugagan varaqa rasmi.`,src:`1-3`},
+{w:`振込`,r:`ふりこみ`,m:`bank o'tkazmasi`,ex:`振込でも払える。`,exu:`O'tkazma bilan ham to'lasa bo'ladi.`,src:`1-3`},
+{w:`口座番号`,r:`こうざばんごう`,m:`hisob raqami`,ex:`銀行名と口座番号が書いてある。`,exu:`Bank nomi va hisob raqami yozilgan.`,src:`1-3`},
+{w:`確認`,r:`かくにん`,m:`tekshirish, tasdiqlash`,ex:`ホームページを確認してみて。`,exu:`Veb-sahifani tekshirib ko'r.`,src:`1-3`},
+{w:`用紙`,r:`ようし`,m:`varaqa, blank`,ex:`支払いが済んだ用紙を添付する。`,exu:`To'lov tugagan varaqani biriktirasiz.`,src:`1-3`},
+{w:`添付`,r:`てんぷ`,m:`biriktirish (fayl/rasm)`,ex:`写真を添付すれば申し込みできる。`,exu:`Rasm biriktirsang, yozilsa bo'ladi.`,src:`1-3`},
+{w:`不便`,r:`ふべん`,m:`noqulay`,ex:`カードがないと本当に不便だ。`,exu:`Karta bo'lmasa juda noqulay.`,src:`1-3`},
+{w:`間に合う`,r:`まにあう`,m:`ulgurmoq, yetib bormoq`,ex:`申し込みに間に合うかもしれない。`,exu:`Yozilishga ulgursam kerak.`,src:`1-3`},
+{w:`早速`,r:`さっそく`,m:`darrov, zudlik bilan`,ex:`早速カードを作ろう。`,exu:`Darrov karta yasataman.`,src:`1-3`},
+{w:`届く`,r:`とどく`,m:`yetib kelmoq`,ex:`カードが自宅に届くまで2週間かかる。`,exu:`Karta uyga yetguncha 2 hafta ketadi.`,src:`1-3`},
+{w:`設計`,r:`せっけい`,m:`loyihalash, dizayn`,ex:`照明の設計について話す。`,exu:`Yoritish loyihasi haqida gaplashamiz.`,src:`1-4`},
+{w:`照明`,r:`しょうめい`,m:`yoritish, yoritgich`,ex:`照明デザインの案を見せる。`,exu:`Yoritish dizayni loyihasini ko'rsatamiz.`,src:`1-4`},
+{w:`提案`,r:`ていあん`,m:`taklif`,ex:`カフェに提案する照明デザイン。`,exu:`Kafega taklif qilinadigan dizayn.`,src:`1-4`},
+{w:`案`,r:`あん`,m:`loyiha, g'oya, variant`,ex:`今回の案では小さい照明を並べる。`,exu:`Bu loyihada kichik yoritgichlarni tizamiz.`,src:`1-4`},
+{w:`資料`,r:`しりょう`,m:`hujjat, material`,ex:`この資料を見たよ。`,exu:`Bu hujjatni ko'rdim.`,src:`1-4`},
+{w:`天井`,r:`てんじょう`,m:`shift`,ex:`天井に照明を取り付ける。`,exu:`Shiftga yoritgich o'rnatamiz.`,src:`1-4`},
+{w:`取り付ける`,r:`とりつける`,m:`o'rnatmoq, biriktirmoq`,ex:`大型の照明を一つ取り付ける。`,exu:`Bitta katta yoritgich o'rnatamiz.`,src:`1-4`},
+{w:`並べる`,r:`ならべる`,m:`tizmoq, qatorlashtirmoq`,ex:`小さめの照明を並べてぶら下げる。`,exu:`Kichik yoritgichlarni tizib osamiz.`,src:`1-4`},
+{w:`ぶら下げる`,r:`ぶらさげる`,m:`osib qo'ymoq`,ex:`天井からぶら下げる。`,exu:`Shiftdan osib qo'yamiz.`,src:`1-4`},
+{w:`器具`,r:`きぐ`,m:`jihoz, asbob`,ex:`照明器具の素材。`,exu:`Yoritgich jihozining materiali.`,src:`1-4`},
+{w:`素材`,r:`そざい`,m:`material, xomashyo`,ex:`素材はガラス製にした。`,exu:`Materialni shishadan qildim.`,src:`1-4`},
+{w:`雰囲気`,r:`ふんいき`,m:`muhit, atmosfera`,ex:`店の雰囲気から考えると和紙が合う。`,exu:`Do'kon muhitiga vasi mos.`,src:`1-4`},
+{w:`和紙`,r:`わし`,m:`vasi, yapon qog'ozi`,ex:`和紙なんかも合うね。`,exu:`Yapon qog'ozi ham mos tushadi.`,src:`1-4`},
+{w:`ふさわしい`,r:``,m:`mos, munosib`,ex:`リラックスする空間にふさわしい。`,exu:`Dam olish makoniga mos.`,src:`1-4`},
+{w:`抑える`,r:`おさえる`,m:`pasaytirmoq, jilovlamoq`,ex:`光の強さを抑えてある。`,exu:`Yorug'lik kuchi pasaytirilgan.`,src:`1-4`},
+{w:`温かみ`,r:`あたたかみ`,m:`iliqlik`,ex:`温かみのある色になっている。`,exu:`Iliqlik beruvchi rangda.`,src:`1-4`},
+{w:`説明会`,r:`せつめいかい`,m:`taqdimot, tushuntirish yig'ini`,ex:`新商品説明会の準備をする。`,exu:`Yangi mahsulot taqdimotiga tayyorlanamiz.`,src:`1-5`},
+{w:`会場`,r:`かいじょう`,m:`zal, o'tkaziladigan joy`,ex:`説明会の会場で話す。`,exu:`Taqdimot zalida gapiramiz.`,src:`1-5`},
+{w:`部下`,r:`ぶか`,m:`qo'l ostidagi xodim`,ex:`課長が部下に話している。`,exu:`Boshliq xodimlarga gapiryapti.`,src:`1-5`},
+{w:`新商品`,r:`しんしょうひん`,m:`yangi mahsulot`,ex:`明日の新商品説明会。`,exu:`Ertangi yangi mahsulot taqdimoti.`,src:`1-5`},
+{w:`整う`,r:`ととのう`,m:`tartibga tushmoq, tayyor bo'lmoq`,ex:`机と椅子は準備が整った。`,exu:`Stol va stullar tayyor bo'ldi.`,src:`1-5`},
+{w:`設置`,r:`せっち`,m:`o'rnatish, joylashtirish`,ex:`パソコンの設置は当日行う。`,exu:`Kompyuter o'rnatish tadbir kuni bo'ladi.`,src:`1-5`},
+{w:`当日`,r:`とうじつ`,m:`o'sha kun, tadbir kuni`,ex:`設置は当日行う。`,exu:`O'rnatish o'sha kuni bo'ladi.`,src:`1-5`},
+{w:`封筒`,r:`ふうとう`,m:`konvert`,ex:`パンフレットが入った封筒を机に置く。`,exu:`Buklet solingan konvertni stolga qo'yamiz.`,src:`1-5`},
+{w:`各`,r:`かく`,m:`har bir`,ex:`各机に封筒を置く。`,exu:`Har bir stolga konvert qo'yamiz.`,src:`1-5`},
+{w:`完了`,r:`かんりょう`,m:`yakunlanish, tugash`,ex:`これで準備は完了となる。`,exu:`Shu bilan tayyorgarlik tugaydi.`,src:`1-5`},
+{w:`規模`,r:`きぼ`,m:`ko'lam, masshtab`,ex:`説明会は規模がかなり大きい。`,exu:`Taqdimot ko'lami ancha katta.`,src:`1-5`},
+{w:`来場者`,r:`らいじょうしゃ`,m:`tashrif buyuruvchi, mehmon`,ex:`当日は来場者の案内をする。`,exu:`O'sha kuni mehmonlarni kuzatamiz.`,src:`1-5`},
+{w:`案内`,r:`あんない`,m:`kuzatish, yo'l ko'rsatish`,ex:`来場者の案内をお願いします。`,exu:`Mehmonlarni kuzatishni iltimos.`,src:`1-5`},
+
+{w:`林業`,r:`りんぎょう`,m:`o'rmonchilik, yog'och xo'jaligi`,ex:`林業について学ぶイベント。`,exu:`O'rmonchilikni o'rganish tadbiri.`,src:`2-1`},
+{w:`興味`,r:`きょうみ`,m:`qiziqish`,ex:`林業に興味がある。`,exu:`O'rmonchilikka qiziqaman.`,src:`2-1`},
+{w:`講義`,r:`こうぎ`,m:`ma'ruza`,ex:`林業についての講義がある。`,exu:`O'rmonchilik bo'yicha ma'ruza bor.`,src:`2-1`},
+{w:`地域`,r:`ちいき`,m:`hudud, mahalliy`,ex:`地域の林業について学ぶ。`,exu:`Hududiy o'rmonchilikni o'rganamiz.`,src:`2-1`},
+{w:`切り倒す`,r:`きりたおす`,m:`kesib ag'darmoq`,ex:`山で木を切り倒す。`,exu:`Tog'da daraxt kesib ag'daramiz.`,src:`2-1`},
+{w:`基本`,r:`きほん`,m:`asos, asosiy`,ex:`林業の基本作業を体験する。`,exu:`O'rmonchilikning asosiy ishini sinaymiz.`,src:`2-1`},
+{w:`人工呼吸`,r:`じんこうこきゅう`,m:`sun'iy nafas oldirish`,ex:`人工呼吸の練習もやる。`,exu:`Sun'iy nafas mashqi ham bor.`,src:`2-1`},
+{w:`危険`,r:`きけん`,m:`xavfli`,ex:`林業は危険な作業もある。`,exu:`O'rmonchilikda xavfli ish ham bor.`,src:`2-1`},
+{w:`安全`,r:`あんぜん`,m:`xavfsizlik`,ex:`安全について学ぶ時間がある。`,exu:`Xavfsizlik o'rganish vaqti bor.`,src:`2-1`},
+{w:`役立つ`,r:`やくだつ`,m:`asqotmoq, foydali bo'lmoq`,ex:`もしもの時に役立つ。`,exu:`Favqulodda paytda asqotadi.`,src:`2-1`},
+{w:`損`,r:`そん`,m:`zarar, ziyon`,ex:`知っていて損はない。`,exu:`Bilib qo'yganning zarari yo'q.`,src:`2-1`},
+{w:`楽しみ`,r:`たのしみ`,m:`intiqlik, zavq, kutish`,ex:`私は作業が一番楽しみ。`,exu:`Men ishni eng intiqlik bilan kutaman.`,src:`2-1`},
+{w:`木材`,r:`もくざい`,m:`yog'och material`,ex:`木材を使って工作する。`,exu:`Yog'ochdan qo'l ishi qilamiz.`,src:`2-1`},
+{w:`工作`,r:`こうさく`,m:`qo'l ishi, narsa yasash`,ex:`木材で工作をやってみたい。`,exu:`Yog'ochdan qo'l ishi qilib ko'rgim keladi.`,src:`2-1`},
+{w:`ものづくり`,r:``,m:`narsa yaratish, hunarmandchilik`,ex:`吉田君はものづくりが好きだ。`,exu:`Yoshida narsa yasashni yaxshi ko'radi.`,src:`2-1`},
+{w:`店長`,r:`てんちょう`,m:`do'kon mudiri`,ex:`店長と店員が話している。`,exu:`Mudir va sotuvchi gaplashyapti.`,src:`2-2`},
+{w:`店員`,r:`てんいん`,m:`sotuvchi, xodim`,ex:`店員が提案する。`,exu:`Sotuvchi taklif qiladi.`,src:`2-2`},
+{w:`減る`,r:`へる`,m:`kamaymoq`,ex:`お客さんの数が減ってきた。`,exu:`Mijozlar soni kamaydi.`,src:`2-2`},
+{w:`売れ残る`,r:`うれのこる`,m:`sotilmay qolmoq`,ex:`パンが売れ残るようになった。`,exu:`Non sotilmay qoladigan bo'ldi.`,src:`2-2`},
+{w:`値段`,r:`ねだん`,m:`narx`,ex:`パンの値段を下げたい。`,exu:`Non narxini tushirgim keladi.`,src:`2-2`},
+{w:`下げる`,r:`さげる`,m:`tushirmoq, pasaytirmoq`,ex:`値段を下げたい。`,exu:`Narxni tushirmoqchiman.`,src:`2-2`},
+{w:`原材料`,r:`げんざいりょう`,m:`xom ashyo`,ex:`原材料の価格が上がっている。`,exu:`Xom ashyo narxi ko'tarilgan.`,src:`2-2`},
+{w:`価格`,r:`かかく`,m:`narx, baho`,ex:`価格が上がって厳しい。`,exu:`Narx ko'tarilib qiyin bo'ldi.`,src:`2-2`},
+{w:`厳しい`,r:`きびしい`,m:`qiyin, qattiq, og'ir`,ex:`価格が上がって厳しい。`,exu:`Narx oshib, og'ir bo'ldi.`,src:`2-2`},
+{w:`開店`,r:`かいてん`,m:`do'kon ochish`,ex:`開店時間を早める。`,exu:`Ochilish vaqtini ertaga suramiz.`,src:`2-2`},
+{w:`早める`,r:`はやめる`,m:`tezlatmoq, ertaroqqa surmoq`,ex:`開店時間を早める。`,exu:`Ochilish vaqtini tezlatamiz.`,src:`2-2`},
+{w:`通勤`,r:`つうきん`,m:`ishga qatnov`,ex:`通勤の時間に店を開ける。`,exu:`Ishga borish vaqtida do'konni ochamiz.`,src:`2-2`},
+{w:`通学`,r:`つうがく`,m:`o'qishga qatnov`,ex:`通学の時間に開ける。`,exu:`O'qishga borish vaqtida ochamiz.`,src:`2-2`},
+{w:`宣伝`,r:`せんでん`,m:`reklama`,ex:`宣伝に力を入れる。`,exu:`Reklamaga kuch sarflaymiz.`,src:`2-2`},
+{w:`力を入れる`,r:`ちからをいれる`,m:`kuch / g'ayrat sarflamoq`,ex:`もっと宣伝に力を入れる。`,exu:`Reklamaga ko'proq kuch sarflaymiz.`,src:`2-2`},
+{w:`チラシ`,r:``,m:`varaqa, flayer`,ex:`近所の人にチラシを配った。`,exu:`Qo'shnilarga flayer tarqatdik.`,src:`2-2`},
+{w:`配る`,r:`くばる`,m:`tarqatmoq`,ex:`チラシを配る。`,exu:`Flayer tarqatamiz.`,src:`2-2`},
+{w:`割引券`,r:`わりびきけん`,m:`chegirma kuponi`,ex:`割引券もつけた。`,exu:`Chegirma kuponi ham qo'shdik.`,src:`2-2`},
+{w:`売上`,r:`うりあげ`,m:`savdo, tushum`,ex:`売上が伸びなかった。`,exu:`Savdo o'smadi.`,src:`2-2`},
+{w:`伸びる`,r:`のびる`,m:`o'smoq, ko'paymoq`,ex:`売上が伸びる。`,exu:`Savdo o'sadi.`,src:`2-2`},
+{w:`検索`,r:`けんさく`,m:`qidirish (internetda)`,ex:`お店の情報を検索する。`,exu:`Do'kon ma'lumotini qidiramiz.`,src:`2-2`},
+{w:`保護者`,r:`ほごしゃ`,m:`ota-ona, vasiy`,ex:`保護者として活動に参加する。`,exu:`Ota-ona sifatida faoliyatda qatnashamiz.`,src:`2-3`},
+{w:`活動`,r:`かつどう`,m:`faoliyat`,ex:`学校の手伝いの活動に参加する。`,exu:`Maktab yordam faoliyatida qatnashamiz.`,src:`2-3`},
+{w:`参加`,r:`さんか`,m:`qatnashish, ishtirok`,ex:`活動に参加する。`,exu:`Faoliyatda qatnashamiz.`,src:`2-3`},
+{w:`伺う`,r:`うかがう`,m:`so'ramoq (kamtarona)`,ex:`ちょっと伺いたいんですけど。`,exu:`Biroz so'ramoqchi edim.`,src:`2-3`},
+{w:`息子`,r:`むすこ`,m:`o'g'il`,ex:`息子が入学した頃。`,exu:`O'g'lim maktabga kirgan payt.`,src:`2-3`},
+{w:`入学`,r:`にゅうがく`,m:`maktabga / oliygohga kirish`,ex:`息子が入学した。`,exu:`O'g'lim maktabga kirdi.`,src:`2-3`},
+{w:`人間関係`,r:`にんげんかんけい`,m:`insoniy aloqalar`,ex:`人間関係を広げたい。`,exu:`Aloqalarni kengaytirmoqchiman.`,src:`2-3`},
+{w:`広げる`,r:`ひろげる`,m:`kengaytirmoq`,ex:`人間関係を広げる。`,exu:`Aloqalarni kengaytiramiz.`,src:`2-3`},
+{w:`知り合う`,r:`しりあう`,m:`tanishmoq`,ex:`他の保護者と知り合いたい。`,exu:`Boshqa ota-onalar bilan tanishmoqchiman.`,src:`2-3`},
+{w:`祭り`,r:`まつり`,m:`bayram, sayl`,ex:`桜町の祭りに行った。`,exu:`Sakuramachi bayramiga bordim.`,src:`2-3`},
+{w:`行事`,r:`ぎょうじ`,m:`tadbir, marosim`,ex:`地域の行事に協力する。`,exu:`Hududiy tadbirlarga yordam beramiz.`,src:`2-3`},
+{w:`協力`,r:`きょうりょく`,m:`hamkorlik, yordam`,ex:`保護者も協力する。`,exu:`Ota-onalar ham yordam beradi.`,src:`2-3`},
+{w:`関わる`,r:`かかわる`,m:`aralashmoq, jalb bo'lmoq`,ex:`地域に関われるのが魅力だ。`,exu:`Hududga aralasha olish jozibali.`,src:`2-3`},
+{w:`魅力`,r:`みりょく`,m:`joziba`,ex:`地域に関われるのが一番の魅力。`,exu:`Hududga jalb bo'lish eng katta joziba.`,src:`2-3`},
+{w:`様子`,r:`ようす`,m:`ahvol, holat, ko'rinish`,ex:`学校での子どもの様子を知りたい。`,exu:`Maktabdagi bola ahvolini bilmoqchiman.`,src:`2-3`},
+{w:`気になる`,r:`きになる`,m:`qiziqmoq, tashvishlanmoq`,ex:`学校での様子が一番気になる。`,exu:`Maktabdagi ahvol eng qiziqtiradi.`,src:`2-3`},
+{w:`着物`,r:`きもの`,m:`kimono`,ex:`着物が似合っている。`,exu:`Kimono yarashibdi.`,src:`2-4`},
+{w:`似合う`,r:`にあう`,m:`yarashmoq`,ex:`着物が似合うね。`,exu:`Kimono yarashibdi-a.`,src:`2-4`},
+{w:`フリーマーケット`,r:``,m:`eski buyumlar bozori`,ex:`フリーマーケットで安く買える。`,exu:`Fri-marketda arzon olsa bo'ladi.`,src:`2-4`},
+{w:`個性的`,r:`こせいてき`,m:`o'ziga xos, individual`,ex:`個性的な柄が多い。`,exu:`O'ziga xos naqshlar ko'p.`,src:`2-4`},
+{w:`柄`,r:`がら`,m:`naqsh, gul (mato)`,ex:`個性的な柄の着物。`,exu:`O'ziga xos naqshli kimono.`,src:`2-4`},
+{w:`帯`,r:`おび`,m:`obi, kimono belbog'i`,ex:`帯と着物の色を合わせる。`,exu:`Obi va kimono rangini moslaymiz.`,src:`2-4`},
+{w:`小物`,r:`こもの`,m:`mayda buyum, aksessuar`,ex:`小物との組み合わせを考える。`,exu:`Aksessuarlar birikmasini o'ylaymiz.`,src:`2-4`},
+{w:`組み合わせ`,r:`くみあわせ`,m:`birikma, kombinatsiya`,ex:`小物との組み合わせ。`,exu:`Aksessuar bilan kombinatsiya.`,src:`2-4`},
+{w:`印象`,r:`いんしょう`,m:`taassurot`,ex:`合わせるもので印象が変わる。`,exu:`Moslagan narsaga qarab taassurot o'zgaradi.`,src:`2-4`},
+{w:`夢中`,r:`むちゅう`,m:`mahliyo, berilib ketgan`,ex:`着物に夢中になった。`,exu:`Kimonoga berilib ketdim.`,src:`2-4`},
+{w:`目立つ`,r:`めだつ`,m:`ko'zga tashlanmoq, ajralib turmoq`,ex:`着物は目立ってしまう。`,exu:`Kimono ko'zga tashlanadi.`,src:`2-4`},
+{w:`今年度`,r:`こんねんど`,m:`joriy yil (moliyaviy/o'quv)`,ex:`今年度から始める取り組み。`,exu:`Bu yildan boshlanadigan tashabbus.`,src:`2-5`},
+{w:`取り組み`,r:`とりくみ`,m:`tashabbus, sa'y-harakat`,ex:`健康のための取り組み。`,exu:`Sog'liq uchun tashabbus.`,src:`2-5`},
+{w:`我が社`,r:`わがしゃ`,m:`bizning kompaniya`,ex:`我が社では取り組みを続けている。`,exu:`Kompaniyamizda tashabbusni davom ettiramiz.`,src:`2-5`},
+{w:`社員`,r:`しゃいん`,m:`xodim`,ex:`社員の健康維持を目的とする。`,exu:`Xodimlar sog'lig'ini saqlashni maqsad qilamiz.`,src:`2-5`},
+{w:`維持`,r:`いじ`,m:`saqlash, ushlab turish`,ex:`健康維持を目的とした取り組み。`,exu:`Sog'liqni saqlash maqsadidagi tashabbus.`,src:`2-5`},
+{w:`目的`,r:`もくてき`,m:`maqsad`,ex:`健康維持を目的とする。`,exu:`Sog'liqni saqlashni maqsad qilamiz.`,src:`2-5`},
+{w:`距離`,r:`きょり`,m:`masofa`,ex:`歩いた距離の合計を競う。`,exu:`Yurilgan masofa yig'indisini musobaqalashtiramiz.`,src:`2-5`},
+{w:`合計`,r:`ごうけい`,m:`yig'indi, jami`,ex:`距離の合計を競う。`,exu:`Masofa yig'indisini musobaqalashtiramiz.`,src:`2-5`},
+{w:`競う`,r:`きそう`,m:`musobaqalashmoq`,ex:`距離を競うコンテスト。`,exu:`Masofa musobaqasi.`,src:`2-5`},
+{w:`実施`,r:`じっし`,m:`amalga oshirish, o'tkazish`,ex:`ウォーキングコンテストの実施。`,exu:`"Walking" tanlovini o'tkazish.`,src:`2-5`},
+{w:`体操`,r:`たいそう`,m:`badantarbiya, gimnastika`,ex:`体操動画の公開。`,exu:`Badantarbiya videosini chiqarish.`,src:`2-5`},
+{w:`公開`,r:`こうかい`,m:`e'lon qilish, chiqarish`,ex:`動画を公開する。`,exu:`Videoni chiqaramiz.`,src:`2-5`},
+{w:`支給`,r:`しきゅう`,m:`berish, ta'minlash`,ex:`運動用品の支給。`,exu:`Sport buyumlarini berish.`,src:`2-5`},
+{w:`用品`,r:`ようひん`,m:`buyumlar, anjomlar`,ex:`運動用品を支給する。`,exu:`Sport buyumlarini beramiz.`,src:`2-5`},
+{w:`歩行`,r:`ほこう`,m:`yurish, piyoda yurish`,ex:`歩行距離を競う。`,exu:`Yurish masofasini musobaqalashtiramiz.`,src:`2-5`},
+{w:`アンケート`,r:``,m:`so'rovnoma`,ex:`社員へのアンケート結果。`,exu:`Xodimlar so'rovnomasi natijasi.`,src:`2-5`},
+{w:`採用`,r:`さいよう`,m:`qabul qilish, joriy etish`,ex:`新たに採用になった。`,exu:`Yangidan joriy etildi.`,src:`2-5`},
+{w:`支える`,r:`ささえる`,m:`qo'llab-quvvatlamoq`,ex:`皆さんの健康を支える。`,exu:`Sog'lig'ingizni qo'llab-quvvatlaymiz.`,src:`2-5`},
+{w:`気候`,r:`きこう`,m:`iqlim`,ex:`気候の変化を予測する。`,exu:`Iqlim o'zgarishini bashorat qilamiz.`,src:`2-6`},
+{w:`変化`,r:`へんか`,m:`o'zgarish`,ex:`気候の変化を正確に予測する。`,exu:`Iqlim o'zgarishini aniq bashorat qilamiz.`,src:`2-6`},
+{w:`正確`,r:`せいかく`,m:`aniq, to'g'ri`,ex:`正確に予測する。`,exu:`Aniq bashorat qilamiz.`,src:`2-6`},
+{w:`予測`,r:`よそく`,m:`bashorat, prognoz`,ex:`正確な予測が行われる。`,exu:`Aniq bashorat qilinadi.`,src:`2-6`},
+{w:`測る`,r:`はかる`,m:`o'lchamoq`,ex:`海の温度を測る。`,exu:`Dengiz haroratini o'lchaymiz.`,src:`2-6`},
+{w:`温度`,r:`おんど`,m:`harorat`,ex:`海の温度を測る。`,exu:`Dengiz haroratini o'lchaymiz.`,src:`2-6`},
+{w:`表面`,r:`ひょうめん`,m:`yuza, sirt`,ex:`海の表面の温度。`,exu:`Dengiz yuzasi harorati.`,src:`2-6`},
+{w:`深さ`,r:`ふかさ`,m:`chuqurlik`,ex:`深さ1000メートルの温度。`,exu:`1000 m chuqurlik harorati.`,src:`2-6`},
+{w:`計測器`,r:`けいそくき`,m:`o'lchov asbobi`,ex:`計測器の開発が難しかった。`,exu:`O'lchov asbobini yaratish qiyin edi.`,src:`2-6`},
+{w:`開発`,r:`かいはつ`,m:`ishlab chiqish, yaratish`,ex:`計測器の開発。`,exu:`O'lchov asbobini yaratish.`,src:`2-6`},
+{w:`非常に`,r:`ひじょうに`,m:`juda, o'ta`,ex:`非常に難しかった。`,exu:`Juda qiyin edi.`,src:`2-6`},
+{w:`困難`,r:`こんなん`,m:`qiyinchilik, mushkullik`,ex:`さらに困難だった。`,exu:`Undan ham qiyin edi.`,src:`2-6`},
+{w:`実現`,r:`じつげん`,m:`amalga oshish`,ex:`それが実現した。`,exu:`U amalga oshdi.`,src:`2-6`},
+{w:`膨大`,r:`ぼうだい`,m:`juda katta, ulkan`,ex:`データは膨大な量となった。`,exu:`Ma'lumot juda katta hajmga aylandi.`,src:`2-6`},
+{w:`量`,r:`りょう`,m:`hajm, miqdor`,ex:`膨大な量のデータ。`,exu:`Juda katta hajmdagi ma'lumot.`,src:`2-6`},
+{w:`分析`,r:`ぶんせき`,m:`tahlil`,ex:`分析には時間がかかる。`,exu:`Tahlilga vaqt ketadi.`,src:`2-6`},
+
+{w:`環境`,r:`かんきょう`,m:`atrof-muhit; sharoit`,ex:`環境問題の解決に取り組む。`,exu:`Atrof-muhit muammosini hal qilamiz.`,src:`3-1`},
+{w:`解決`,r:`かいけつ`,m:`hal qilish, yechim`,ex:`環境問題の解決に取り組む。`,exu:`Muammoni hal qilishga harakat qilamiz.`,src:`3-1`},
+{w:`取り組む`,r:`とりくむ`,m:`shug'ullanmoq, harakat qilmoq`,ex:`解決に取り組んでいる団体。`,exu:`Hal qilishga harakat qiluvchi tashkilot.`,src:`3-1`},
+{w:`団体`,r:`だんたい`,m:`tashkilot, guruh`,ex:`団体のメンバーとして活動する。`,exu:`Tashkilot a'zosi sifatida ishlaymiz.`,src:`3-1`},
+{w:`程度`,r:`ていど`,m:`taxminan, daraja`,ex:`月に1回程度イベントを行う。`,exu:`Oyiga taxminan 1 marta tadbir o'tkazamiz.`,src:`3-1`},
+{w:`天候`,r:`てんこう`,m:`ob-havo`,ex:`天候の影響で延期になった。`,exu:`Ob-havo tufayli kechiktirildi.`,src:`3-1`},
+{w:`影響`,r:`えいきょう`,m:`ta'sir`,ex:`天候の影響。`,exu:`Ob-havo ta'siri.`,src:`3-1`},
+{w:`延期`,r:`えんき`,m:`kechiktirish, qoldirish`,ex:`イベントが延期になった。`,exu:`Tadbir kechiktirildi.`,src:`3-1`},
+{w:`本来`,r:`ほんらい`,m:`dastlab, aslida`,ex:`本来手伝う予定だった。`,exu:`Dastlab yordam berish rejada edi.`,src:`3-1`},
+{w:`ボランティア`,r:``,m:`ko'ngilli`,ex:`ボランティアの参加が難しい。`,exu:`Ko'ngillilar ishtiroki qiyin.`,src:`3-1`},
+{w:`運営`,r:`うんえい`,m:`tashkil qilish, boshqarish`,ex:`イベント運営に興味がある人。`,exu:`Tadbir tashkil qilishga qiziquvchilar.`,src:`3-1`},
+{w:`呼びかけ`,r:`よびかけ`,m:`chaqiriq, murojaat`,ex:`ボランティア参加の呼びかけ。`,exu:`Ko'ngilli bo'lishga chaqiriq.`,src:`3-1`},
+{w:`声をかける`,r:`こえをかける`,m:`murojaat qilmoq, gap qotmoq`,ex:`ぜひ私に声をかけてください。`,exu:`Menga albatta murojaat qiling.`,src:`3-1`},
+{w:`だるい`,r:``,m:`holsiz, madorsiz`,ex:`夏になると体がだるい。`,exu:`Yozda tana holsizlanadi.`,src:`3-2`},
+{w:`食欲`,r:`しょくよく`,m:`ishtaha`,ex:`食欲がない。`,exu:`Ishtaha yo'q.`,src:`3-2`},
+{w:`症状`,r:`しょうじょう`,m:`alomat, simptom`,ex:`そういう症状が出やすい。`,exu:`Bunday alomatlar oson chiqadi.`,src:`3-2`},
+{w:`屋外`,r:`おくがい`,m:`tashqari, ochiq havo`,ex:`暑い屋外と冷えた室内。`,exu:`Issiq tashqari va sovuq ichkari.`,src:`3-2`},
+{w:`室内`,r:`しつない`,m:`xona ichi, ichkari`,ex:`冷えた室内を行き来する。`,exu:`Sovuq xonaga borib-kelamiz.`,src:`3-2`},
+{w:`行き来`,r:`いきき`,m:`borib-kelish, qatnov`,ex:`屋外と室内を行き来する。`,exu:`Tashqari va ichkari qatnaymiz.`,src:`3-2`},
+{w:`体温`,r:`たいおん`,m:`tana harorati`,ex:`体温調節がうまくできない。`,exu:`Tana harorati boshqaruvi ishlamaydi.`,src:`3-2`},
+{w:`調節`,r:`ちょうせつ`,m:`boshqaruv, moslash, sozlash`,ex:`体温調節。`,exu:`Tana harorati boshqaruvi.`,src:`3-2`},
+{w:`汗をかく`,r:`あせをかく`,m:`terlamoq`,ex:`汗をかいて水分が不足する。`,exu:`Terlab, suv tanqis bo'ladi.`,src:`3-2`},
+{w:`水分`,r:`すいぶん`,m:`suv, namlik`,ex:`体の水分が不足気味になる。`,exu:`Tanada suv tanqisroq bo'ladi.`,src:`3-2`},
+{w:`不足`,r:`ふそく`,m:`tanqislik, yetishmaslik`,ex:`水分が不足する。`,exu:`Suv tanqis bo'ladi.`,src:`3-2`},
+{w:`寝苦しい`,r:`ねぐるしい`,m:`uxlash qiyin (issiqdan)`,ex:`寝苦しさで睡眠不足になる。`,exu:`Uxlash qiyinligidan uyqusiz qolamiz.`,src:`3-2`},
+{w:`睡眠`,r:`すいみん`,m:`uyqu`,ex:`睡眠不足で症状が出る。`,exu:`Uyqusizlikdan alomat chiqadi.`,src:`3-2`},
+{w:`原因`,r:`げんいん`,m:`sabab`,ex:`体調不良の原因。`,exu:`Nosog'likning sababi.`,src:`3-2`},
+{w:`宇宙`,r:`うちゅう`,m:`kosmos, koinot`,ex:`宇宙には重力がない。`,exu:`Kosmosda tortishish yo'q.`,src:`3-3`},
+{w:`飛行士`,r:`ひこうし`,m:`uchuvchi (kosmonavt)`,ex:`宇宙飛行士のホンダです。`,exu:`Kosmonavt Honda.`,src:`3-3`},
+{w:`重力`,r:`じゅうりょく`,m:`tortishish kuchi, gravitatsiya`,ex:`宇宙は重力がない。`,exu:`Kosmosda tortishish yo'q.`,src:`3-3`},
+{w:`無重力`,r:`むじゅうりょく`,m:`vaznsizlik`,ex:`無重力の中にいる。`,exu:`Vaznsizlikdaman.`,src:`3-3`},
+{w:`浮く`,r:`うく`,m:`ko'tarilmoq, suzib turmoq`,ex:`体が床から浮く。`,exu:`Tana poldan ko'tariladi.`,src:`3-3`},
+{w:`床`,r:`ゆか`,m:`pol`,ex:`床から浮く。`,exu:`Poldan ko'tariladi.`,src:`3-3`},
+{w:`背骨`,r:`せぼね`,m:`umurtqa pog'onasi`,ex:`背骨が少し伸びる。`,exu:`Umurtqa biroz cho'ziladi.`,src:`3-3`},
+{w:`骨`,r:`ほね`,m:`suyak`,ex:`骨と骨がつながる。`,exu:`Suyaklar ulanadi.`,src:`3-3`},
+{w:`伸びる`,r:`のびる`,m:`cho'zilmoq, uzaymoq`,ex:`1センチくらい背が伸びる。`,exu:`1 sm chamasi bo'y uzayadi.`,src:`3-3`},
+{w:`引っ張る`,r:`ひっぱる`,m:`tortmoq`,ex:`重力で下に引っ張られる。`,exu:`Tortishish bilan pastga tortiladi.`,src:`3-3`},
+{w:`下半身`,r:`かはんしん`,m:`pastki tana`,ex:`血液が下半身に行く。`,exu:`Qon pastki tanaga boradi.`,src:`3-3`},
+{w:`上半身`,r:`じょうはんしん`,m:`yuqori tana`,ex:`血液が上半身に行きやすい。`,exu:`Qon yuqori tanaga oson boradi.`,src:`3-3`},
+{w:`血液`,r:`けつえき`,m:`qon`,ex:`血液が上半身に行く。`,exu:`Qon yuqori tanaga boradi.`,src:`3-3`},
+{w:`足の裏`,r:`あしのうら`,m:`oyoq tagi, tovon`,ex:`足の裏の皮が柔らかくなる。`,exu:`Oyoq tagi terisi yumshaydi.`,src:`3-3`},
+{w:`皮`,r:`かわ`,m:`teri, po'st`,ex:`足の裏の皮。`,exu:`Oyoq tagi terisi.`,src:`3-3`},
+{w:`柔らかい`,r:`やわらかい`,m:`yumshoq`,ex:`皮が柔らかくなる。`,exu:`Teri yumshaydi.`,src:`3-3`},
+{w:`地面`,r:`じめん`,m:`yer yuzasi, zamin`,ex:`地面に足をつけて歩かない。`,exu:`Yerga oyoq qo'yib yurmaymiz.`,src:`3-3`},
+{w:`学園`,r:`がくえん`,m:`maktab, o'quv yurti`,ex:`本学園は100周年を迎える。`,exu:`Maktabimiz 100 yillikni nishonlaydi.`,src:`3-4`},
+{w:`再来年`,r:`さらいねん`,m:`keyingi yildan keyingi yil`,ex:`再来年100周年を迎える。`,exu:`Indinga 100 yillik.`,src:`3-4`},
+{w:`創立`,r:`そうりつ`,m:`tashkil etish, ta'sis`,ex:`創立100周年。`,exu:`Tashkil etilganiga 100 yil.`,src:`3-4`},
+{w:`周年`,r:`しゅうねん`,m:`yillik (sana)`,ex:`創立100周年を迎える。`,exu:`100 yillikni nishonlaymiz.`,src:`3-4`},
+{w:`迎える`,r:`むかえる`,m:`kutib olmoq, nishonlamoq`,ex:`100周年を迎える。`,exu:`100 yillikni nishonlaymiz.`,src:`3-4`},
+{w:`対応`,r:`たいおう`,m:`mos kelish, javob berish`,ex:`社会の変化に対応した教育。`,exu:`Jamiyat o'zgarishiga mos ta'lim.`,src:`3-4`},
+{w:`校舎`,r:`こうしゃ`,m:`o'quv binosi`,ex:`新校舎の建設を予定している。`,exu:`Yangi bino qurish rejada.`,src:`3-4`},
+{w:`建設`,r:`けんせつ`,m:`qurilish`,ex:`新校舎の建設。`,exu:`Yangi bino qurilishi.`,src:`3-4`},
+{w:`代々`,r:`だいだい`,m:`avlodma-avlod`,ex:`代々の卒業生。`,exu:`Avlodlar bitiruvchilari.`,src:`3-4`},
+{w:`卒業生`,r:`そつぎょうせい`,m:`bitiruvchi`,ex:`卒業生のご支援。`,exu:`Bitiruvchilar yordami.`,src:`3-4`},
+{w:`日頃`,r:`ひごろ`,m:`odatda, doim`,ex:`日頃からご支援いただく。`,exu:`Doimo qo'llab-quvvatlaysiz.`,src:`3-4`},
+{w:`支援`,r:`しえん`,m:`yordam, qo'llab-quvvatlash`,ex:`ご支援をいただく。`,exu:`Yordamingizni olamiz.`,src:`3-4`},
+{w:`改めて`,r:`あらためて`,m:`yana bir bor, qaytadan`,ex:`改めてご協力をお願いする。`,exu:`Yana bir bor hamkorlik so'raymiz.`,src:`3-4`},
+{w:`寄付`,r:`きふ`,m:`xayriya, ehson, hadya`,ex:`ご寄付という形で協力する。`,exu:`Xayriya shaklida hamkorlik.`,src:`3-4`},
+{w:`幸い`,r:`さいわい`,m:`mamnun, baxtli (rasmiy)`,ex:`ご協力いただければ幸いです。`,exu:`Hamkorlik qilsangiz mamnun bo'lardik.`,src:`3-4`},
+{w:`壁`,r:`かべ`,m:`devor`,ex:`校舎の壁に名前を入れる。`,exu:`Bino devoriga ism yozamiz.`,src:`3-4`},
+{w:`祝う`,r:`いわう`,m:`nishonlamoq, tabriklamoq`,ex:`100周年を皆様とお祝いする。`,exu:`100 yillikni siz bilan nishonlaymiz.`,src:`3-4`},
+{w:`市民`,r:`しみん`,m:`fuqaro`,ex:`市民向けのセミナー。`,exu:`Fuqarolar uchun seminar.`,src:`3-5`},
+{w:`専門家`,r:`せんもんか`,m:`mutaxassis`,ex:`鳥の専門家が話す。`,exu:`Qushlar mutaxassisi gapiradi.`,src:`3-5`},
+{w:`身近`,r:`みぢか`,m:`tanish, yaqin`,ex:`身近な鳥、カラス。`,exu:`Tanish qush — qarg'a.`,src:`3-5`},
+{w:`荒らす`,r:`あらす`,m:`titkilash, ag'dar-to'ntar qilish`,ex:`ゴミを荒らす。`,exu:`Axlatni titkilaydi.`,src:`3-5`},
+{w:`鳴き声`,r:`なきごえ`,m:`sayrash, qush ovozi`,ex:`カラスの鳴き声を観察する。`,exu:`Qarg'a sayrashini kuzatamiz.`,src:`3-5`},
+{w:`迷惑`,r:`めいわく`,m:`xalaqit, bezovta`,ex:`迷惑な存在。`,exu:`Xalaqit beruvchi mavjudot.`,src:`3-5`},
+{w:`存在`,r:`そんざい`,m:`mavjudot, borliq`,ex:`迷惑な存在だ。`,exu:`Xalaqit beruvchi mavjudot.`,src:`3-5`},
+{w:`関心`,r:`かんしん`,m:`qiziqish, e'tibor`,ex:`あまり関心を持てない。`,exu:`Unchalik qiziqish uyg'onmaydi.`,src:`3-5`},
+{w:`仲間`,r:`なかま`,m:`hamroh, turdosh`,ex:`同じ群れの仲間か確かめる。`,exu:`Bir to'da a'zosimi tekshiradi.`,src:`3-5`},
+{w:`観察`,r:`かんさつ`,m:`kuzatish`,ex:`鳴き声を観察した。`,exu:`Sayrashni kuzatdik.`,src:`3-5`},
+{w:`群れ`,r:`むれ`,m:`to'da, gala`,ex:`同じ群れの仲間。`,exu:`Bir to'da a'zosi.`,src:`3-5`},
+{w:`確かめる`,r:`たしかめる`,m:`tekshirmoq, aniqlamoq`,ex:`仲間か確かめる。`,exu:`Turdoshmi tekshiradi.`,src:`3-5`},
+{w:`方向`,r:`ほうこう`,m:`yo'nalish`,ex:`飛んでいる方向を確認する。`,exu:`Uchish yo'nalishini aniqlaydi.`,src:`3-5`},
+{w:`連続`,r:`れんぞく`,m:`ketma-ketlik, uzluksiz`,ex:`連続して鳴く。`,exu:`Ketma-ket sayraydi.`,src:`3-5`},
+{w:`食料`,r:`しょくりょう`,m:`oziq-ovqat`,ex:`食料の場所を知らせる。`,exu:`Oziq joyini xabar beradi.`,src:`3-5`},
+{w:`知らせる`,r:`しらせる`,m:`xabar bermoq, ogohlantirmoq`,ex:`仲間に知らせる。`,exu:`Hamrohlariga xabar beradi.`,src:`3-5`},
+{w:`明らか`,r:`あきらか`,m:`aniq, ravshan`,ex:`ということが明らかになった。`,exu:`...ekani aniqlandi.`,src:`3-5`},
+{w:`被害`,r:`ひがい`,m:`zarar, talofat`,ex:`鳴き声による被害。`,exu:`Sayrash keltirgan zarar.`,src:`3-5`},
+{w:`対策`,r:`たいさく`,m:`chora, qarshi tadbir`,ex:`被害と対策。`,exu:`Zarar va chora.`,src:`3-5`},
+{w:`仕組み`,r:`しくみ`,m:`mexanizm, tuzilish`,ex:`音が伝わる仕組み。`,exu:`Ovoz tarqalish mexanizmi.`,src:`3-5`},
+
+{w:`ともかく`,r:``,m:`qo'ya turaylik; nima bo'lganda ham`,ex:`色はともかく使いやすい。`,exu:`Rangi qanday bo'lsa ham, ishlatishga qulay.`,src:`4`},
+{w:`完璧`,r:`かんぺき`,m:`mukammal, benuqson`,ex:`この皿、完璧ってわけだね。`,exu:`Bu likobcha mukammal ekan-da.`,src:`4`},
+{w:`予算`,r:`よさん`,m:`byudjet, smeta`,ex:`予算の面で反対された。`,exu:`Byudjet jihatidan qarshi chiqdilar.`,src:`4`},
+{w:`反対`,r:`はんたい`,m:`qarshilik, e'tiroz`,ex:`部長にひどく反対された。`,exu:`Boshliq qattiq qarshi chiqdi.`,src:`4`},
+{w:`諦める`,r:`あきらめる`,m:`taslim bo'lmoq, voz kechmoq`,ex:`諦めることないよ。`,exu:`Taslim bo'lishing shart emas.`,src:`4`},
+{w:`見直す`,r:`みなおす`,m:`qayta ko'rib chiqmoq`,ex:`もう一度見直してみます。`,exu:`Yana bir bor qayta ko'rib chiqaman.`,src:`4`},
+{w:`無駄`,r:`むだ`,m:`befoyda, behuda`,ex:`直しても無駄だ。`,exu:`Tuzatsang ham befoyda.`,src:`4`},
+{w:`一人暮らし`,r:`ひとりぐらし`,m:`yolg'iz yashash`,ex:`一人暮らしを始めてから。`,exu:`Yolg'iz yashay boshlaganimdan beri.`,src:`4`},
+{w:`摂る`,r:`とる`,m:`(ozuqa) qabul qilmoq, yemoq`,ex:`野菜を摂りたくない。`,exu:`Sabzavot yegim kelmaydi.`,src:`4`},
+{w:`歌手`,r:`かしゅ`,m:`qo'shiqchi`,ex:`歌手の小林を見た。`,exu:`Qo'shiqchi Kobayashini ko'rdim.`,src:`4`},
+{w:`後悔`,r:`こうかい`,m:`afsus, pushaymon`,ex:`ちょっと後悔している。`,exu:`Biroz afsuslanyapman.`,src:`4`},
+{w:`上司`,r:`じょうし`,m:`boshliq, rahbar`,ex:`上司に意見を言いやすい。`,exu:`Boshliqqa fikr aytish oson.`,src:`4`},
+{w:`骨折`,r:`こっせつ`,m:`suyak sinishi`,ex:`転んで骨折した。`,exu:`Yiqilib suyagini sindirdi.`,src:`4`},
+{w:`入院`,r:`にゅういん`,m:`kasalxonaga yotish`,ex:`入院せずに済む。`,exu:`Kasalxonaga yotmasa ham bo'ladi.`,src:`4`},
+{w:`我慢`,r:`がまん`,m:`chidamoq, o'zini tiymoq`,ex:`体に悪いから我慢する。`,exu:`Zararli, shuning uchun o'zimni tiyaman.`,src:`4`},
+{w:`予想`,r:`よそう`,m:`taxmin, bashorat`,ex:`予想に反して人が来た。`,exu:`Kutilganiga zid ravishda odam keldi.`,src:`4`},
+{w:`反する`,r:`はんする`,m:`zid bo'lmoq, qarshi bo'lmoq`,ex:`予想に反する。`,exu:`Taxminga zid.`,src:`4`},
+{w:`謎々`,r:`なぞなぞ`,m:`topishmoq`,ex:`子供用の謎々の本。`,exu:`Bolalar topishmoq kitobi.`,src:`4`},
+{w:`解く`,r:`とく`,m:`yechmoq (masala)`,ex:`半分も解ければいい方だ。`,exu:`Yarmini yechsang ham yaxshi.`,src:`4`},
+{w:`職員`,r:`しょくいん`,m:`xodim, mansabdor`,ex:`博物館で職員3人が話す。`,exu:`Muzeyda 3 xodim gaplashadi.`,src:`5-1`},
+{w:`博物館`,r:`はくぶつかん`,m:`muzey`,ex:`博物館の科学教室。`,exu:`Muzey fan darsi.`,src:`5-1`},
+{w:`企画`,r:`きかく`,m:`loyiha, reja`,ex:`科学教室の企画について話す。`,exu:`Fan darsi loyihasi haqida gaplashamiz.`,src:`5-1`},
+{w:`伝わる`,r:`つたわる`,m:`tarqalmoq, yetib bormoq`,ex:`空気中で音が伝わる。`,exu:`Havoda ovoz tarqaladi.`,src:`5-1`},
+{w:`削る`,r:`けずる`,m:`qisqartirmoq, kesmoq`,ex:`内容を削りたい。`,exu:`Mazmunni qisqartirmoqchiman.`,src:`5-1`},
+{w:`構成`,r:`こうせい`,m:`tuzilish, kompozitsiya`,ex:`そういう構成になっている。`,exu:`Shunday tuzilishda.`,src:`5-1`},
+{w:`楽器`,r:`がっき`,m:`cholg'u asbobi`,ex:`身近なもので楽器を作る。`,exu:`Kundalik narsadan cholg'u yasaymiz.`,src:`5-1`},
+{w:`笛`,r:`ふえ`,m:`hushtak, nay`,ex:`ストローを使った笛。`,exu:`Naydan hushtak.`,src:`5-1`},
+{w:`空き缶`,r:`あきかん`,m:`bo'sh banka`,ex:`空き缶を使った太鼓。`,exu:`Bankadan baraban.`,src:`5-1`},
+{w:`太鼓`,r:`たいこ`,m:`baraban, nog'ora`,ex:`空き缶の太鼓を作る。`,exu:`Bankadan baraban yasaymiz.`,src:`5-1`},
+{w:`試作`,r:`しさく`,m:`sinov uchun yasash, prototip`,ex:`何度も試作した。`,exu:`Ko'p marta sinab yasadik.`,src:`5-1`},
+{w:`残す`,r:`のこす`,m:`qoldirmoq`,ex:`工作は両方残す。`,exu:`Ikkala qo'l ishini ham qoldiramiz.`,src:`5-1`},
+{w:`進行`,r:`しんこう`,m:`borish, jarayon, olib borish`,ex:`進行の仕方を検討する。`,exu:`Dars borishini ko'rib chiqamiz.`,src:`5-1`},
+{w:`検討`,r:`けんとう`,m:`ko'rib chiqish, muhokama`,ex:`進行の仕方を検討する必要がある。`,exu:`Borishini ko'rib chiqish kerak.`,src:`5-1`},
+{w:`事前`,r:`じぜん`,m:`oldindan, avvaldan`,ex:`事前に材料を切っておく。`,exu:`Materialni oldindan kesib qo'yamiz.`,src:`5-1`},
+{w:`短縮`,r:`たんしゅく`,m:`qisqartirish`,ex:`準備の時間を短縮する。`,exu:`Tayyorgarlik vaqtini qisqartiramiz.`,src:`5-1`},
+{w:`材料`,r:`ざいりょう`,m:`material, xom ashyo`,ex:`工作の材料を切る。`,exu:`Qo'l ishi materialini kesamiz.`,src:`5-1`},
+{w:`鑑賞`,r:`かんしょう`,m:`tomosha qilish, zavqlanish`,ex:`鑑賞の仕方が珍しい。`,exu:`Ko'rish usuli g'ayrioddiy.`,src:`5-2`},
+{w:`珍しい`,r:`めずらしい`,m:`kamyob, g'ayrioddiy`,ex:`珍しい映画を紹介する。`,exu:`G'ayrioddiy kinoni tanishtiramiz.`,src:`5-2`},
+{w:`叩く`,r:`たたく`,m:`urmoq, chalmoq (手を叩く)`,ex:`手を叩いてもいい。`,exu:`Qarsak chalsa bo'ladi.`,src:`5-2`},
+{w:`賑やか`,r:`にぎやか`,m:`shovqinli, gavjum, quvnoq`,ex:`賑やかに楽しめる。`,exu:`Quvnoq zavqlanasiz.`,src:`5-2`},
+{w:`演奏`,r:`えんそう`,m:`ijro etish (musiqa)`,ex:`オーケストラが音楽を演奏する。`,exu:`Orkestr musiqa ijro etadi.`,src:`5-2`},
+{w:`恋愛`,r:`れんあい`,m:`ishq, sevgi`,ex:`恋愛映画「美しい一日」。`,exu:`"Go'zal kun" sevgi filmi.`,src:`5-2`},
+{w:`唯一`,r:`ゆいいつ`,m:`yagona, bittagina`,ex:`唯一の屋外の会場。`,exu:`Yagona ochiq havodagi zal.`,src:`5-2`},
+{w:`臨時`,r:`りんじ`,m:`vaqtinchalik, favqulodda`,ex:`臨時でスクリーンを設置する。`,exu:`Vaqtinchalik ekran o'rnatamiz.`,src:`5-2`},
+{w:`一体感`,r:`いったいかん`,m:`birdamlik hissi, yagonalik`,ex:`一体感があって楽しかった。`,exu:`Birdamlik hissi bo'lib zavqli edi.`,src:`5-2`},
+{w:`味わう`,r:`あじわう`,m:`totib/his qilib ko'rmoq`,ex:`あの雰囲気をまた味わいたい。`,exu:`O'sha muhitni yana his qilgim keladi.`,src:`5-2`},
+{w:`魅力的`,r:`みりょくてき`,m:`jozibali, o'ziga tortuvchi`,ex:`食事を楽しむのも魅力的だ。`,exu:`Ovqat yeyish ham jozibali.`,src:`5-2`},
+{w:`開放感`,r:`かいほうかん`,m:`kenglik, ozodlik hissi`,ex:`開放感がある外で見たい。`,exu:`Kenglik hissi bor ochiq joyda ko'rmoqchiman.`,src:`5-2`},
+];
+
+
+// ============ DEDUPE (bir xil so'z takrorlanmasin) ============
+const SEEN = {};
+const ALL = [];
+for(const w of WORDS){ if(!SEEN[w.w]){ SEEN[w.w]=1; ALL.push(w); } }
+
+// ============ localStorage (Bildim holati) ============
+const LS_KEY = 'n2goi_known_v1';
+function loadKnown(){ try{ return JSON.parse(localStorage.getItem(LS_KEY)||'{}'); }catch(e){ return {}; } }
+function saveKnown(o){ try{ localStorage.setItem(LS_KEY, JSON.stringify(o)); }catch(e){} }
+let KNOWN = loadKnown();
+function isKnown(w){ return !!KNOWN[w]; }
+function setKnown(w,v){ if(v) KNOWN[w]=1; else delete KNOWN[w]; saveKnown(KNOWN); }
+
+// ============ yordamchilar ============
+function esc(s){ return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function shuffle(a){ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function rubify(ex,w,r){ // misol gapdagi bosh so'zga furigana qo'shadi
+  ex = esc(ex);
+  if(w && r && ex.indexOf(w)!==-1){ ex = ex.replace(w, '<ruby>'+esc(w)+'<rt>'+esc(r)+'</rt></ruby>'); }
+  return ex;
+}
+function knownCount(){ let c=0; for(const w of ALL){ if(isKnown(w.w)) c++; } return c; }
+
+// ============ TABS ============
+const TABS = [
+  {id:'list',  label:'📋 Ro\u2019yxat'},
+  {id:'flash', label:'🎴 Fleshkard'},
+  {id:'q1',    label:'📝 JP→UZ'},
+  {id:'q2',    label:'📝 UZ→JP'},
+  {id:'stats', label:'📊 Statistika'}
+];
+let curTab = 'list';
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t=>
+    '<button class="'+(t.id===curTab?'active':'')+'" onclick="selectTab(\''+t.id+'\')">'+t.label+'</button>'
+  ).join('');
+}
+function selectTab(id){
+  curTab=id; renderTabs();
+  for(const t of TABS){ document.getElementById('panel-'+t.id).classList.toggle('hidden', t.id!==id); }
+  if(id==='list') renderList();
+  if(id==='flash') initFlash();
+  if(id==='q1') startQuiz(1);
+  if(id==='q2') startQuiz(2);
+  if(id==='stats') renderStats();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============ SRC ro'yxati (filtr uchun) ============
+const SRCS = []; { const s={}; for(const w of ALL){ if(!s[w.src]){s[w.src]=1;SRCS.push(w.src);} } SRCS.sort(); }
+const SRC_LABEL = {
+ '1-1':'問1-1 留学生','1-2':'問1-2 農家','1-3':'問1-3 セミナー','1-4':'問1-4 照明','1-5':'問1-5 説明会',
+ '2-1':'問2-1 林業','2-2':'問2-2 パン屋','2-3':'問2-3 学校手伝い','2-4':'問2-4 着物','2-5':'問2-5 健康','2-6':'問2-6 研究',
+ '3-1':'問3-1 環境','3-2':'問3-2 夏の体調','3-3':'問3-3 宇宙','3-4':'問3-4 寄付','3-5':'問3-5 カラス',
+ '4':'問4 即時応答','5-1':'問5-1 科学教室','5-2':'問5-2 映画祭'
+};
+function srcName(s){ return SRC_LABEL[s]||s; }
+
+// ============ 1) RO'YXAT ============
+let listFilter='all', listSearch='', listSrc='all';
+function renderList(){
+  const p=document.getElementById('panel-list');
+  const total=ALL.length, kn=knownCount();
+  let rows = ALL.filter(w=>{
+    if(listFilter==='known' && !isKnown(w.w)) return false;
+    if(listFilter==='unknown' && isKnown(w.w)) return false;
+    if(listSrc!=='all' && w.src!==listSrc) return false;
+    if(listSearch){ const q=listSearch.toLowerCase();
+      if(!(w.w.includes(listSearch)|| (w.r&&w.r.includes(listSearch)) || w.m.toLowerCase().includes(q))) return false; }
+    return true;
+  });
+  let html = '<div class="progress"><div class="nums"><span>O\u2019zlashtirilgan</span><span><b style="color:var(--green)">'+kn+'</b> / '+total+'</span></div>'+
+    '<div class="bar"><i style="width:'+(total?Math.round(kn/total*100):0)+'%"></i></div></div>';
+  html += '<div class="controls">'+
+    '<input id="srch" type="text" placeholder="🔍 qidirish (kanji / o\u2019qilish / ma\u2019no)" value="'+esc(listSearch)+'" oninput="onSearch(this.value)">'+
+    '<select onchange="listSrc=this.value;renderList()">'+
+      '<option value="all">Barcha bo\u2019limlar</option>'+
+      SRCS.map(s=>'<option value="'+s+'"'+(s===listSrc?' selected':'')+'>'+esc(srcName(s))+'</option>').join('')+
+    '</select></div>';
+  html += '<div class="controls"><div class="seg">'+
+    '<button class="'+(listFilter==='all'?'active':'')+'" onclick="listFilter=\'all\';renderList()">Hammasi</button>'+
+    '<button class="'+(listFilter==='unknown'?'active':'')+'" onclick="listFilter=\'unknown\';renderList()">Bilmadim</button>'+
+    '<button class="'+(listFilter==='known'?'active':'')+'" onclick="listFilter=\'known\';renderList()">Bildim</button>'+
+    '</div><span style="font-size:12px;color:var(--muted)">'+rows.length+' ta so\u2019z</span></div>';
+  if(!rows.length){ html+='<div class="empty">Bu filtr bo\u2019yicha so\u2019z topilmadi.</div>'; }
+  else { html += rows.map(w=>wordRow(w)).join(''); }
+  p.innerHTML=html;
+}
+function wordRow(w){
+  const kn=isKnown(w.w);
+  const id='ex_'+btoa(unescape(encodeURIComponent(w.w))).replace(/=/g,'');
+  return '<div class="word'+(kn?' known':'')+'">'+
+    '<div class="top">'+
+      '<span class="kanji">'+esc(w.w)+'</span>'+
+      (w.r?'<span class="read">'+esc(w.r)+'</span>':'')+
+      '<span class="mean">'+esc(w.m)+'</span>'+
+      '<span class="src">'+esc(w.src)+'</span>'+
+      '<button class="know-btn" onclick="toggleKnown(\''+encodeURIComponent(w.w)+'\')">'+(kn?'✓ Bildim':'Bilmadim')+'</button>'+
+    '</div>'+
+    '<div class="ex" onclick="document.getElementById(\''+id+'\').style.display=(document.getElementById(\''+id+'\').style.display===\'block\'?\'none\':\'block\')">▸ misol</div>'+
+    '<div class="ex" id="'+id+'" style="display:none;border-top:none;padding-top:2px">'+
+      '<span class="exjp">'+rubify(w.ex,w.w,w.r)+'</span>'+
+      '<span class="exuz">'+esc(w.exu)+'</span></div>'+
+  '</div>';
+}
+function toggleKnown(encW){ const w=decodeURIComponent(encW); setKnown(w,!isKnown(w)); renderList(); }
+function onSearch(v){ listSearch=v; renderList(); }
+
+// ============ 2) FLESHKARD ============
+let fcDeck=[], fcIdx=0, fcFlipped=false, fcOnlyUnknown=false;
+function buildDeck(){
+  let d = ALL.slice();
+  if(fcOnlyUnknown) d = d.filter(w=>!isKnown(w.w));
+  fcDeck = shuffle(d); fcIdx=0; fcFlipped=false;
+}
+function initFlash(){ buildDeck(); renderFlash(); }
+function renderFlash(){
+  const p=document.getElementById('panel-flash');
+  if(!fcDeck.length){ p.innerHTML='<div class="toggle-only"><input type="checkbox" id="ou" '+(fcOnlyUnknown?'checked':'')+' onchange="fcOnlyUnknown=this.checked;initFlash()"><label for="ou">Faqat bilmaganlarim</label></div><div class="empty">🎉 Hammasi o\u2019zlashtirilgan! (yoki so\u2019z yo\u2019q)</div>'; return; }
+  if(fcIdx>=fcDeck.length) fcIdx=0;
+  const w=fcDeck[fcIdx];
+  let html='<div class="toggle-only"><input type="checkbox" id="ou" '+(fcOnlyUnknown?'checked':'')+' onchange="fcOnlyUnknown=this.checked;initFlash()"><label for="ou">Faqat bilmaganlarim</label>'+
+    '<span style="margin-left:auto" class="fc-count">'+(fcIdx+1)+' / '+fcDeck.length+'</span></div>';
+  html+='<div class="fc-wrap">';
+  html+='<div class="flashcard'+(fcFlipped?' flipped':'')+'" onclick="this.classList.toggle(\'flipped\');fcFlipped=!fcFlipped">'+
+    '<span class="hint">'+(fcFlipped?'':'tegib aylantiring')+'</span>'+
+    '<div class="front-kanji">'+esc(w.w)+'</div>'+
+    '<div class="back">'+
+      (w.r?'<div class="b-read">'+esc(w.r)+'</div>':'')+
+      '<div class="b-kanji">'+esc(w.w)+'</div>'+
+      '<div class="b-mean">'+esc(w.m)+'</div>'+
+      '<div class="b-ex"><span class="ejp">'+rubify(w.ex,w.w,w.r)+'</span><span class="euz">'+esc(w.exu)+'</span></div>'+
+    '</div>'+
+  '</div>';
+  html+='<div class="fc-actions">'+
+    '<button class="btn-no" onclick="fcMark(false)">😕 Bilmadim</button>'+
+    '<button class="btn-yes" onclick="fcMark(true)">😄 Bilaman</button></div>';
+  html+='<div class="fc-nav">'+
+    '<button onclick="fcPrev()">◀ Oldingi</button>'+
+    '<button onclick="fcFlip()">🔄 Aylantirish</button>'+
+    '<button onclick="fcNext()">Keyingi ▶</button></div>';
+  html+='</div>';
+  p.innerHTML=html;
+}
+function fcFlip(){ fcFlipped=!fcFlipped; renderFlash(); }
+function fcNext(){ fcIdx=(fcIdx+1)%fcDeck.length; fcFlipped=false; renderFlash(); }
+function fcPrev(){ fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length; fcFlipped=false; renderFlash(); }
+function fcMark(v){ const w=fcDeck[fcIdx]; setKnown(w.w,v); fcNext(); }
+
+// ============ 3) TEST (JP→UZ va UZ→JP) ============
+let qMode=1, qPool=[], qIdx=0, qScore=0, qTotal=0, qAnswered=false, qOnlyUnknown=false, qCur=null, qOpts=[];
+function startQuiz(mode){
+  qMode=mode; qScore=0; qTotal=0;
+  buildPool(); nextQuestion();
+}
+function buildPool(){
+  let d = ALL.slice();
+  if(qOnlyUnknown) d=d.filter(w=>!isKnown(w.w));
+  qPool = shuffle(d); qIdx=0;
+}
+function nextQuestion(){
+  qAnswered=false;
+  if(!qPool.length){ renderQuizEmpty(); return; }
+  if(qIdx>=qPool.length){ buildPool(); }
+  qCur = qPool[qIdx++];
+  // distraktorlar
+  const others = shuffle(ALL.filter(w=>w.w!==qCur.w)).slice(0,3);
+  qOpts = shuffle([qCur, ...others]);
+  renderQuiz();
+}
+function renderQuizEmpty(){
+  const pid = qMode===1?'panel-q1':'panel-q2';
+  document.getElementById(pid).innerHTML =
+    '<div class="toggle-only"><input type="checkbox" id="qou" '+(qOnlyUnknown?'checked':'')+' onchange="qOnlyUnknown=this.checked;startQuiz('+qMode+')"><label for="qou">Faqat bilmaganlarim</label></div>'+
+    '<div class="empty">🎉 Test uchun so\u2019z yo\u2019q (hammasi o\u2019zlashtirilgan).</div>';
+}
+function renderQuiz(){
+  const pid = qMode===1?'panel-q1':'panel-q2';
+  const p=document.getElementById(pid);
+  const pct = qTotal? Math.round(qScore/qTotal*100):0;
+  let html='<div class="toggle-only"><input type="checkbox" id="qou" '+(qOnlyUnknown?'checked':'')+' onchange="qOnlyUnknown=this.checked;startQuiz('+qMode+')"><label for="qou">Faqat bilmaganlarim</label></div>';
+  html+='<div class="quiz-bar"><span>Savol: '+qTotal+'+1</span><span>Natija: <span class="score">'+qScore+'/'+qTotal+'</span> ('+pct+'%)</span></div>';
+  // savol
+  if(qMode===1){
+    html+='<div class="quiz-q"><span class="qlabel">Bu so\u2019z nimani anglatadi?</span>'+
+      '<div class="qjp">'+esc(qCur.w)+'</div>'+(qCur.r?'<div class="qread">'+esc(qCur.r)+'</div>':'')+'</div>';
+    html+='<div class="opts">'+qOpts.map((o,i)=>
+      '<button onclick="answer('+i+')">'+esc(o.m)+'</button>').join('')+'</div>';
+  } else {
+    html+='<div class="quiz-q"><span class="qlabel">Bu ma\u2019no qaysi so\u2019z?</span>'+
+      '<div class="quz">'+esc(qCur.m)+'</div></div>';
+    html+='<div class="opts">'+qOpts.map((o,i)=>
+      '<button onclick="answer('+i+')"><span class="jp">'+esc(o.w)+'</span>'+(o.r?' <span style="color:var(--accent2);font-size:13px">'+esc(o.r)+'</span>':'')+'</button>').join('')+'</div>';
+  }
+  p.innerHTML=html;
+}
+function answer(i){
+  if(qAnswered) return; qAnswered=true;
+  const pid = qMode===1?'panel-q1':'panel-q2';
+  const btns = document.querySelectorAll('#'+pid+' .opts button');
+  const correct = qOpts.findIndex(o=>o.w===qCur.w);
+  qTotal++;
+  if(i===correct){ qScore++; btns[i].classList.add('correct'); }
+  else { btns[i].classList.add('wrong'); btns[correct].classList.add('correct'); }
+  btns.forEach(b=>b.disabled=true);
+  // misol + furigana ko'rsatish
+  const pid2=document.getElementById(pid);
+  const fb=document.createElement('div');
+  fb.className='quiz-q'; fb.style.marginTop='12px'; fb.style.textAlign='left';
+  fb.innerHTML='<div style="font-size:14px"><span style="color:var(--jp);font-weight:700">'+rubify(qCur.ex,qCur.w,qCur.r)+'</span><br><span style="color:var(--muted);font-size:13px">'+esc(qCur.exu)+'</span></div>';
+  pid2.appendChild(fb);
+  const nb=document.createElement('button');
+  nb.className='quiz-next'; nb.textContent='Keyingi savol ▶';
+  nb.onclick=nextQuestion;
+  pid2.appendChild(nb);
+}
+
+// ============ 4) STATISTIKA ============
+function renderStats(){
+  const p=document.getElementById('panel-stats');
+  const total=ALL.length, kn=knownCount(), un=total-kn, pct=total?Math.round(kn/total*100):0;
+  let html='<div class="progress"><div class="nums"><span>Umumiy progress</span><span><b style="color:var(--green)">'+pct+'%</b></span></div>'+
+    '<div class="bar"><i style="width:'+pct+'%"></i></div></div>';
+  html+='<div class="stat-grid">'+
+    '<div class="stat-box"><div class="n">'+total+'</div><div class="l">Jami so\u2019z</div></div>'+
+    '<div class="stat-box"><div class="n green">'+kn+'</div><div class="l">✓ Bildim</div></div>'+
+    '<div class="stat-box"><div class="n orange">'+un+'</div><div class="l">Bilmadim</div></div>'+
+    '<div class="stat-box"><div class="n">'+SRCS.length+'</div><div class="l">Bo\u2019limlar</div></div>'+
+  '</div>';
+  // bo'lim bo'yicha progress
+  html+='<div style="margin-top:16px">';
+  for(const s of SRCS){
+    const list=ALL.filter(w=>w.src===s); const k=list.filter(w=>isKnown(w.w)).length;
+    const pc=list.length?Math.round(k/list.length*100):0;
+    html+='<div style="margin-bottom:8px"><div class="nums" style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted)"><span>'+esc(srcName(s))+'</span><span>'+k+'/'+list.length+'</span></div>'+
+      '<div class="bar"><i style="width:'+pc+'%"></i></div></div>';
+  }
+  html+='</div>';
+  html+='<button class="danger" onclick="if(confirm(\'Barcha belgilarni o\\u2019chirib tashlaymizmi?\')){KNOWN={};saveKnown(KNOWN);renderStats();}">🗑️ Progressni nolga qaytarish</button>';
+  html+='<div class="note">💡 Belgilar shu brauzerda saqlanadi (localStorage). Tarixni tozalasangiz yoki boshqa qurilmaga o\u2019tsangiz, qaytadan boshlanadi.</div>';
+  p.innerHTML=html;
+}
+
+// ============ START ============
+renderTabs();
+selectTab('list');
+</script>
+</body>
+</html>
