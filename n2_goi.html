@@ -110,6 +110,18 @@
   .empty{text-align:center;color:var(--muted);padding:40px 10px;font-size:14px}
   .toggle-only{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);margin-bottom:12px}
   .toggle-only input{width:18px;height:18px}
+  .sec-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px}
+  .sec-card .ti{font-size:14px;font-weight:700}
+  .sec-head{font-size:13px;font-weight:800;color:var(--accent);margin:18px 0 8px;letter-spacing:.5px}
+  .sec-row{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .sec-row .rt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .sec-row .nm{font-size:14px;font-weight:600;flex:1;min-width:120px}
+  .sec-row .cnt,.sec-card .cnt{font-size:11px;color:var(--muted);background:var(--card2);border-radius:6px;padding:1px 7px}
+  .launch{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .launch button{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font-size:12px;font-weight:600;cursor:pointer}
+  .launch button:active{background:var(--accent2);color:#06202b}
+  .minibar{height:6px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:7px}
+  .minibar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--accent2))}
 </style>
 </head>
 <body>
@@ -121,10 +133,11 @@
   </div>
 </header>
 <div class="wrap">
-  <div id="panel-list" class="panel"></div>
+  <div id="panel-sections" class="panel"></div>
+  <div id="panel-unknown" class="panel hidden"></div>
+  <div id="panel-list" class="panel hidden"></div>
   <div id="panel-flash" class="panel hidden"></div>
-  <div id="panel-q1" class="panel hidden"></div>
-  <div id="panel-q2" class="panel hidden"></div>
+  <div id="panel-quiz" class="panel hidden"></div>
   <div id="panel-stats" class="panel hidden"></div>
 </div>
 <script>
@@ -463,13 +476,14 @@ function knownCount(){ let c=0; for(const w of ALL){ if(isKnown(w.w)) c++; } ret
 
 // ============ TABS ============
 const TABS = [
-  {id:'list',  label:'📋 Ro\u2019yxat'},
+  {id:'sections', label:'📚 Bo\u2019limlar'},
+  {id:'unknown',  label:'❗ Bilmaganlarim'},
+  {id:'list',  label:'📋 Hammasi'},
   {id:'flash', label:'🎴 Fleshkard'},
-  {id:'q1',    label:'📝 JP→UZ'},
-  {id:'q2',    label:'📝 UZ→JP'},
+  {id:'quiz',  label:'📝 Test'},
   {id:'stats', label:'📊 Statistika'}
 ];
-let curTab = 'list';
+let curTab = 'sections';
 function renderTabs(){
   document.getElementById('tabs').innerHTML = TABS.map(t=>
     '<button class="'+(t.id===curTab?'active':'')+'" onclick="selectTab(\''+t.id+'\')">'+t.label+'</button>'
@@ -478,10 +492,11 @@ function renderTabs(){
 function selectTab(id){
   curTab=id; renderTabs();
   for(const t of TABS){ document.getElementById('panel-'+t.id).classList.toggle('hidden', t.id!==id); }
+  if(id==='sections') renderSections();
+  if(id==='unknown') renderUnknown();
   if(id==='list') renderList();
   if(id==='flash') initFlash();
-  if(id==='q1') startQuiz(1);
-  if(id==='q2') startQuiz(2);
+  if(id==='quiz') startTest(testMode);
   if(id==='stats') renderStats();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -543,13 +558,13 @@ function wordRow(w){
       '<span class="exuz">'+esc(w.exu)+'</span></div>'+
   '</div>';
 }
-function toggleKnown(encW){ const w=decodeURIComponent(encW); setKnown(w,!isKnown(w)); renderList(); }
+function toggleKnown(encW){ const w=decodeURIComponent(encW); setKnown(w,!isKnown(w)); refreshCurrent(); }
 function onSearch(v){ listSearch=v; renderList(); }
 
 // ============ 2) FLESHKARD ============
 let fcDeck=[], fcIdx=0, fcFlipped=false, fcOnlyUnknown=false;
 function buildDeck(){
-  let d = ALL.slice();
+  let d = ALL.filter(inScope);
   if(fcOnlyUnknown) d = d.filter(w=>!isKnown(w.w));
   fcDeck = shuffle(d); fcIdx=0; fcFlipped=false;
 }
@@ -559,7 +574,7 @@ function renderFlash(){
   if(!fcDeck.length){ p.innerHTML='<div class="toggle-only"><input type="checkbox" id="ou" '+(fcOnlyUnknown?'checked':'')+' onchange="fcOnlyUnknown=this.checked;initFlash()"><label for="ou">Faqat bilmaganlarim</label></div><div class="empty">🎉 Hammasi o\u2019zlashtirilgan! (yoki so\u2019z yo\u2019q)</div>'; return; }
   if(fcIdx>=fcDeck.length) fcIdx=0;
   const w=fcDeck[fcIdx];
-  let html='<div class="toggle-only"><input type="checkbox" id="ou" '+(fcOnlyUnknown?'checked':'')+' onchange="fcOnlyUnknown=this.checked;initFlash()"><label for="ou">Faqat bilmaganlarim</label>'+
+  let html=scopeBanner()+'<div class="toggle-only"><input type="checkbox" id="ou" '+(fcOnlyUnknown?'checked':'')+' onchange="fcOnlyUnknown=this.checked;initFlash()"><label for="ou">Faqat bilmaganlarim</label>'+
     '<span style="margin-left:auto" class="fc-count">'+(fcIdx+1)+' / '+fcDeck.length+'</span></div>';
   html+='<div class="fc-wrap">';
   html+='<div class="flashcard'+(fcFlipped?' flipped':'')+'" onclick="this.classList.toggle(\'flipped\');fcFlipped=!fcFlipped">'+
@@ -587,72 +602,130 @@ function fcNext(){ fcIdx=(fcIdx+1)%fcDeck.length; fcFlipped=false; renderFlash()
 function fcPrev(){ fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length; fcFlipped=false; renderFlash(); }
 function fcMark(v){ const w=fcDeck[fcIdx]; setKnown(w.w,v); fcNext(); }
 
-// ============ 3) TEST (JP→UZ va UZ→JP) ============
-let qMode=1, qPool=[], qIdx=0, qScore=0, qTotal=0, qAnswered=false, qOnlyUnknown=false, qCur=null, qOpts=[];
-function startQuiz(mode){
-  qMode=mode; qScore=0; qTotal=0;
-  buildPool(); nextQuestion();
+// ============ 3) TEST — bitta tab, ichida 6 rejim ============
+// rejimlar: meaning(ma'no), word(so'z), reading(o'qilishi), synonym(sinonim), cloze(gap), five(5 bosqich)
+let testMode='meaning', QQ=[], qi=0, qScore=0, qTotal=0, qAnswered=false, qOnlyUnknown=false;
+let qCur=null, qOpts=[], qCorrect=0, qPrompt='', qExplain='', qStageLabel='';
+const TEST_MODES=[
+ {id:'meaning', label:'🇺🇿 Ma\u2019no'},
+ {id:'word',    label:'🇯🇵 So\u2019z'},
+ {id:'reading', label:'🔊 O\u2019qilishi'},
+ {id:'synonym', label:'🟰 Sinonim'},
+ {id:'cloze',   label:'✍️ Gap'},
+ {id:'five',    label:'🎯 5 bosqich'}
+];
+function testMenu(){
+  return '<div class="tabs" style="margin:0 0 12px">'+TEST_MODES.map(m=>
+    '<button class="'+(m.id===testMode?'active':'')+'" onclick="startTest(\''+m.id+'\')">'+m.label+'</button>').join('')+'</div>';
 }
-function buildPool(){
-  let d = ALL.slice();
-  if(qOnlyUnknown) d=d.filter(w=>!isKnown(w.w));
-  qPool = shuffle(d); qIdx=0;
+function eligible(w,mode){
+  if(mode==='reading') return !!w.r;
+  if(mode==='synonym') return !!SYN[w.w];
+  if(mode==='cloze') return w.ex && w.ex.indexOf(w.w)!==-1;
+  return true;
 }
-function nextQuestion(){
-  qAnswered=false;
-  if(!qPool.length){ renderQuizEmpty(); return; }
-  if(qIdx>=qPool.length){ buildPool(); }
-  qCur = qPool[qIdx++];
-  // distraktorlar
-  const others = shuffle(ALL.filter(w=>w.w!==qCur.w)).slice(0,3);
-  qOpts = shuffle([qCur, ...others]);
-  renderQuiz();
+function fiveStages(w){
+  const s=[]; if(w.r) s.push('reading'); s.push('meaning'); s.push('word');
+  if(SYN[w.w]) s.push('synonym'); if(w.ex && w.ex.indexOf(w.w)!==-1) s.push('cloze'); return s;
 }
-function renderQuizEmpty(){
-  const pid = qMode===1?'panel-q1':'panel-q2';
-  document.getElementById(pid).innerHTML =
-    '<div class="toggle-only"><input type="checkbox" id="qou" '+(qOnlyUnknown?'checked':'')+' onchange="qOnlyUnknown=this.checked;startQuiz('+qMode+')"><label for="qou">Faqat bilmaganlarim</label></div>'+
-    '<div class="empty">🎉 Test uchun so\u2019z yo\u2019q (hammasi o\u2019zlashtirilgan).</div>';
-}
-function renderQuiz(){
-  const pid = qMode===1?'panel-q1':'panel-q2';
-  const p=document.getElementById(pid);
-  const pct = qTotal? Math.round(qScore/qTotal*100):0;
-  let html='<div class="toggle-only"><input type="checkbox" id="qou" '+(qOnlyUnknown?'checked':'')+' onchange="qOnlyUnknown=this.checked;startQuiz('+qMode+')"><label for="qou">Faqat bilmaganlarim</label></div>';
-  html+='<div class="quiz-bar"><span>Savol: '+qTotal+'+1</span><span>Natija: <span class="score">'+qScore+'/'+qTotal+'</span> ('+pct+'%)</span></div>';
-  // savol
-  if(qMode===1){
-    html+='<div class="quiz-q"><span class="qlabel">Bu so\u2019z nimani anglatadi?</span>'+
-      '<div class="qjp">'+esc(qCur.w)+'</div>'+(qCur.r?'<div class="qread">'+esc(qCur.r)+'</div>':'')+'</div>';
-    html+='<div class="opts">'+qOpts.map((o,i)=>
-      '<button onclick="answer('+i+')">'+esc(o.m)+'</button>').join('')+'</div>';
+function startTest(mode){ testMode=mode; buildQuestions(); nextQ(); }
+function buildQuestions(){
+  let base = ALL.filter(inScope);
+  if(qOnlyUnknown) base = base.filter(w=>!isKnown(w.w));
+  QQ=[]; qi=0; qScore=0; qTotal=0;
+  if(testMode==='five'){
+    base = shuffle(base); const wc=base.length; let wi=0;
+    for(const w of base){ wi++; const st=fiveStages(w); st.forEach((m,si)=>QQ.push({w,mode:m,wi,wc,si:si+1,sc:st.length})); }
   } else {
-    html+='<div class="quiz-q"><span class="qlabel">Bu ma\u2019no qaysi so\u2019z?</span>'+
-      '<div class="quz">'+esc(qCur.m)+'</div></div>';
-    html+='<div class="opts">'+qOpts.map((o,i)=>
-      '<button onclick="answer('+i+')"><span class="jp">'+esc(o.w)+'</span>'+(o.r?' <span style="color:var(--accent2);font-size:13px">'+esc(o.r)+'</span>':'')+'</button>').join('')+'</div>';
+    base = base.filter(w=>eligible(w,testMode));
+    QQ = shuffle(base).map(w=>({w,mode:testMode}));
   }
+}
+function pickBy(pool,n,getVal,exclude){
+  const seen={}; if(exclude!=null) seen[exclude]=1; const out=[];
+  for(const x of shuffle(pool)){ const v=getVal(x); if(v && !seen[v]){ seen[v]=1; out.push(x); if(out.length>=n) break; } }
+  return out;
+}
+function jpOpt(x){ return '<span class="jp">'+esc(x.w)+'</span>'+(x.r?' <span style="color:var(--accent2);font-size:13px">'+esc(x.r)+'</span>':''); }
+function buildQuestion(w,mode){
+  const others=ALL.filter(x=>x.w!==w.w);
+  let prompt='',opts=[],correctIdx=0,explain='',stageLabel='';
+  if(mode==='meaning'){
+    stageLabel='Ma\u2019no (yaponcha→o\u2019zbekcha)';
+    prompt='<span class="qlabel">Bu so\u2019z nimani anglatadi?</span><div class="qjp">'+esc(w.w)+'</div>'+(w.r?'<div class="qread">'+esc(w.r)+'</div>':'');
+    const pool=shuffle([w,...pickBy(others,3,x=>x.m,w.m)]); opts=pool.map(x=>esc(x.m)); correctIdx=pool.indexOf(w);
+  } else if(mode==='word'){
+    stageLabel='So\u2019z (o\u2019zbekcha→yaponcha)';
+    prompt='<span class="qlabel">Bu ma\u2019no qaysi so\u2019z?</span><div class="quz">'+esc(w.m)+'</div>';
+    const pool=shuffle([w,...pickBy(others,3,x=>x.w,w.w)]); opts=pool.map(x=>jpOpt(x)); correctIdx=pool.indexOf(w);
+  } else if(mode==='reading'){
+    stageLabel='O\u2019qilishi (furigana)';
+    prompt='<span class="qlabel">Bu so\u2019z qanday o\u2019qiladi?</span><div class="qjp">'+esc(w.w)+'</div>';
+    const pool=shuffle([w,...pickBy(others.filter(x=>x.r),3,x=>x.r,w.r)]); opts=pool.map(x=>'<span class="jp">'+esc(x.r)+'</span>'); correctIdx=pool.indexOf(w);
+  } else if(mode==='synonym'){
+    stageLabel='Sinonim'; const syn=SYN[w.w];
+    prompt='<span class="qlabel">Shu so\u2019zga eng yaqin (sinonim) qaysi?</span><div class="qjp">'+esc(w.w)+'</div><div class="qread">'+esc(w.m)+'</div>';
+    const synObj={w:syn.w,r:syn.r,_c:1};
+    const pool=shuffle([synObj,...pickBy(others.filter(x=>x.w!==syn.w),3,x=>x.w,syn.w)]);
+    opts=pool.map(x=>jpOpt(x)); correctIdx=pool.findIndex(x=>x._c);
+    explain='Sinonim: <b style="color:var(--jp)">'+esc(syn.w)+'</b>'+(syn.r?' ('+esc(syn.r)+')':'')+' ≈ '+esc(w.w)+'<br>';
+  } else if(mode==='cloze'){
+    stageLabel='Gap to\u2019ldirish';
+    const blank=esc(w.ex).replace(esc(w.w),'<span style="color:var(--accent);font-weight:800">＿＿＿</span>');
+    prompt='<span class="qlabel">Bo\u2019sh joyga mos so\u2019zni tanlang:</span><div style="font-size:18px;color:var(--jp);font-weight:700;line-height:1.8">'+blank+'</div>';
+    const pool=shuffle([w,...pickBy(others,3,x=>x.w,w.w)]); opts=pool.map(x=>jpOpt(x)); correctIdx=pool.indexOf(w);
+  }
+  const exp='<div style="font-size:13px;line-height:1.7"><span style="color:var(--jp)">'+rubify(w.ex,w.w,w.r)+'</span><br><span style="color:var(--muted)">'+esc(w.exu)+'</span><br><b style="color:var(--accent2)">'+esc(w.w)+(w.r?' ('+esc(w.r)+')':'')+'</b> — '+esc(w.m)+'</div>';
+  explain=explain+exp;
+  return {prompt,opts,correctIdx,explain,stageLabel};
+}
+function nextQ(){
+  qAnswered=false;
+  if(!QQ.length){ renderTestEmpty(); return; }
+  if(qi>=QQ.length){ renderTestDone(); return; }
+  qCur=QQ[qi++];
+  const b=buildQuestion(qCur.w,qCur.mode);
+  qOpts=b.opts; qCorrect=b.correctIdx; qPrompt=b.prompt; qExplain=b.explain; qStageLabel=b.stageLabel;
+  renderTest();
+}
+function renderTest(){
+  const p=document.getElementById('panel-quiz');
+  const pct=qTotal?Math.round(qScore/qTotal*100):0;
+  let badge=qStageLabel;
+  if(testMode==='five') badge='So\u2019z '+qCur.wi+'/'+qCur.wc+' · bosqich '+qCur.si+'/'+qCur.sc+' — '+qStageLabel;
+  let html=scopeBanner()+testMenu();
+  html+='<div class="toggle-only"><input type="checkbox" id="qou" '+(qOnlyUnknown?'checked':'')+' onchange="qOnlyUnknown=this.checked;startTest(testMode)"><label for="qou">Faqat bilmaganlarim</label></div>';
+  html+='<div class="quiz-bar"><span>Savol '+qi+' / '+QQ.length+'</span><span>Natija: <span class="score">'+qScore+'/'+qTotal+'</span> ('+pct+'%)</span></div>';
+  html+='<div class="quiz-q">'+qPrompt+'<div style="margin-top:8px;font-size:11px;color:var(--muted)">📍 '+esc(badge)+'</div></div>';
+  html+='<div class="opts">'+qOpts.map((o,i)=>'<button onclick="testAnswer('+i+')">'+o+'</button>').join('')+'</div>';
   p.innerHTML=html;
 }
-function answer(i){
-  if(qAnswered) return; qAnswered=true;
-  const pid = qMode===1?'panel-q1':'panel-q2';
-  const btns = document.querySelectorAll('#'+pid+' .opts button');
-  const correct = qOpts.findIndex(o=>o.w===qCur.w);
+function testAnswer(i){
+  if(qAnswered)return; qAnswered=true;
+  const p=document.getElementById('panel-quiz');
+  const btns=p.querySelectorAll('.opts button');
   qTotal++;
-  if(i===correct){ qScore++; btns[i].classList.add('correct'); }
-  else { btns[i].classList.add('wrong'); btns[correct].classList.add('correct'); }
+  if(i===qCorrect){ qScore++; btns[i].classList.add('correct'); }
+  else { btns[i].classList.add('wrong'); if(btns[qCorrect]) btns[qCorrect].classList.add('correct'); }
   btns.forEach(b=>b.disabled=true);
-  // misol + furigana ko'rsatish
-  const pid2=document.getElementById(pid);
-  const fb=document.createElement('div');
-  fb.className='quiz-q'; fb.style.marginTop='12px'; fb.style.textAlign='left';
-  fb.innerHTML='<div style="font-size:14px"><span style="color:var(--jp);font-weight:700">'+rubify(qCur.ex,qCur.w,qCur.r)+'</span><br><span style="color:var(--muted);font-size:13px">'+esc(qCur.exu)+'</span></div>';
-  pid2.appendChild(fb);
-  const nb=document.createElement('button');
-  nb.className='quiz-next'; nb.textContent='Keyingi savol ▶';
-  nb.onclick=nextQuestion;
-  pid2.appendChild(nb);
+  const fb=document.createElement('div'); fb.className='quiz-q'; fb.style.marginTop='12px'; fb.style.textAlign='left';
+  fb.innerHTML=(i===qCorrect?'<div style="color:var(--green);font-weight:700;margin-bottom:6px">✓ To\u2019g\u2019ri!</div>':'<div style="color:var(--red);font-weight:700;margin-bottom:6px">✗ Xato</div>')+qExplain;
+  p.appendChild(fb);
+  const nb=document.createElement('button'); nb.className='quiz-next';
+  nb.textContent=(qi>=QQ.length)?'🏁 Yakunlash':'Keyingi ▶';
+  nb.onclick=nextQ;
+  p.appendChild(nb);
+}
+function renderTestEmpty(){
+  document.getElementById('panel-quiz').innerHTML=scopeBanner()+testMenu()+'<div class="empty">Bu rejim/bo\u2019lim uchun yetarli so\u2019z yo\u2019q.</div>';
+}
+function renderTestDone(){
+  const pct=qTotal?Math.round(qScore/qTotal*100):0;
+  const emo=pct>=80?'🏆':(pct>=50?'👍':'💪');
+  document.getElementById('panel-quiz').innerHTML=scopeBanner()+testMenu()+
+    '<div class="quiz-q"><div style="font-size:42px">'+emo+'</div><div class="quz">Yakunlandi!</div>'+
+    '<div style="margin-top:8px">Natija: <span class="score">'+qScore+' / '+qTotal+'</span> ('+pct+'%)</div></div>'+
+    '<button class="quiz-next" onclick="startTest(testMode)">🔄 Qaytadan</button>';
 }
 
 // ============ 4) STATISTIKA ============
@@ -681,9 +754,109 @@ function renderStats(){
   p.innerHTML=html;
 }
 
+// ============ SCOPE, SINONIMLAR, BO'LIMLAR, BILMAGANLARIM ============
+let scope='all'; // 'all' | 'unknown' | src ('1-1') | mondai ('m1'..'m5')
+const MONDAI_TITLE={
+ '1':'問題1 — 課題理解','2':'問題2 — ポイント理解','3':'問題3 — 概要理解',
+ '4':'問題4 — 即時応答','5':'問題5 — 統合理解'
+};
+// sinonim bazasi (so'z -> yaqin ma'noli so'z)
+const SYN={
+ '興味':{w:'関心',r:'かんしん'},'関心':{w:'興味',r:'きょうみ'},
+ '価格':{w:'値段',r:'ねだん'},'値段':{w:'価格',r:'かかく'},
+ '体験':{w:'経験',r:'けいけん'},'危険':{w:'危ない',r:'あぶない'},
+ '目的':{w:'狙い',r:'ねらい'},'不足':{w:'足りない',r:'たりない'},
+ '非常に':{w:'とても',r:''},'予測':{w:'予想',r:'よそう'},'予想':{w:'予測',r:'よそく'},
+ '原因':{w:'理由',r:'りゆう'},'完了':{w:'終了',r:'しゅうりょう'},
+ '協力':{w:'支援',r:'しえん'},'支援':{w:'協力',r:'きょうりょく'},
+ '参加':{w:'出席',r:'しゅっせき'},'迷惑':{w:'邪魔',r:'じゃま'},
+ '後悔':{w:'悔やむ',r:'くやむ'},'我慢':{w:'耐える',r:'たえる'},
+ '改めて':{w:'もう一度',r:'もういちど'},'本来':{w:'元々',r:'もともと'},
+ '早速':{w:'すぐに',r:''},'確かめる':{w:'確認',r:'かくにん'},'確認':{w:'確かめる',r:'たしかめる'},
+ '伸びる':{w:'増える',r:'ふえる'},'支える':{w:'助ける',r:'たすける'},
+ '明らか':{w:'はっきり',r:''},'実施':{w:'行う',r:'おこなう'},'公開':{w:'発表',r:'はっぴょう'},
+ '魅力的':{w:'素敵',r:'すてき'},'珍しい':{w:'稀',r:'まれ'},'賑やか':{w:'騒がしい',r:'さわがしい'},
+ '不便':{w:'不自由',r:'ふじゆう'},'削る':{w:'減らす',r:'へらす'},'困難':{w:'難しい',r:'むずかしい'},
+ '正確':{w:'正しい',r:'ただしい'},'対応':{w:'対処',r:'たいしょ'},'諦める':{w:'断念',r:'だんねん'},
+ '仲間':{w:'同僚',r:'どうりょう'},'様子':{w:'状況',r:'じょうきょう'},'検討':{w:'考慮',r:'こうりょ'},
+ '減る':{w:'減少',r:'げんしょう'},'魅力':{w:'良さ',r:'よさ'},'役立つ':{w:'役に立つ',r:'やくにたつ'}
+};
+function inScope(w){
+  if(scope==='all') return true;
+  if(scope==='unknown') return !isKnown(w.w);
+  if(scope.charAt(0)==='m') return w.src.charAt(0)===scope.charAt(1);
+  return w.src===scope;
+}
+function scopeLabel(){
+  if(scope==='all') return 'Barcha so\u2019zlar';
+  if(scope==='unknown') return 'Bilmaganlarim';
+  if(scope.charAt(0)==='m') return (MONDAI_TITLE[scope.charAt(1)]||('問題'+scope.charAt(1)));
+  return srcName(scope);
+}
+function scopeBanner(){
+  return '<div class="controls" style="margin-bottom:10px;align-items:center">'+
+    '<span style="font-size:13px;color:var(--muted)">📂 <b style="color:var(--accent2)">'+esc(scopeLabel())+'</b></span>'+
+    '<button onclick="selectTab(\'sections\')" style="margin-left:auto;background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer">📚 Bo\u2019limlar</button>'+
+  '</div>';
+}
+function launch(mode,sc){ scope=sc; fcOnlyUnknown=false; qOnlyUnknown=false; selectTab(mode); }
+function launchList(sc){
+  scope='all'; listSearch='';
+  if(sc==='unknown'){ listSrc='all'; listFilter='unknown'; }
+  else { listSrc=sc; listFilter='all'; }
+  selectTab('list');
+}
+function launchBtns(sc,withList){
+  let b='<div class="launch">';
+  if(withList) b+='<button onclick="launchList(\''+sc+'\')">📋 So\u2019zlar</button>';
+  b+='<button onclick="launch(\'flash\',\''+sc+'\')">🎴 Fleshkard</button>'+
+     '<button onclick="launch(\'quiz\',\''+sc+'\')">📝 Test</button></div>';
+  return b;
+}
+function mondaiGroups(){
+  const g={}, order=[];
+  for(const s of SRCS){ const m=s.charAt(0); if(!g[m]){g[m]=[];order.push(m);} g[m].push(s); }
+  order.sort();
+  return order.map(m=>({m,subs:g[m]}));
+}
+function secProgress(fn){ const list=ALL.filter(fn); return {n:list.length,k:list.filter(w=>isKnown(w.w)).length}; }
+function renderSections(){
+  const p=document.getElementById('panel-sections');
+  const total=ALL.length, kn=knownCount();
+  let html='<div class="progress"><div class="nums"><span>Umumiy o\u2019zlashtirish</span><span><b style="color:var(--green)">'+kn+'</b> / '+total+'</span></div><div class="bar"><i style="width:'+(total?Math.round(kn/total*100):0)+'%"></i></div></div>';
+  const un=secProgress(w=>!isKnown(w.w));
+  html+='<div class="sec-card"><div class="rt" style="display:flex;align-items:center;gap:8px"><span class="ti" style="color:var(--accent)">❗ Bilmaganlarim</span><span class="cnt">'+un.n+' ta</span></div>'+launchBtns('unknown',false)+'</div>';
+  html+='<div class="sec-card"><div class="rt" style="display:flex;align-items:center;gap:8px"><span class="ti">🌐 Barcha so\u2019zlar</span><span class="cnt">'+total+' ta</span></div>'+launchBtns('all',true)+'</div>';
+  for(const grp of mondaiGroups()){
+    const gp=secProgress(w=>w.src.charAt(0)===grp.m);
+    html+='<div class="sec-head">'+esc(MONDAI_TITLE[grp.m]||('問題'+grp.m))+' &nbsp;('+gp.k+'/'+gp.n+')</div>';
+    html+='<div class="sec-card" style="background:var(--card2)"><div class="rt"><span class="nm" style="font-size:13px">📦 Butun '+esc('問題'+grp.m)+' so\u2019zlari</span></div>'+launchBtns('m'+grp.m,false)+'</div>';
+    for(const s of grp.subs){
+      const sp=secProgress(w=>w.src===s); const pc=sp.n?Math.round(sp.k/sp.n*100):0;
+      html+='<div class="sec-row"><div class="rt"><span class="nm">'+esc(srcName(s))+'</span><span class="cnt">'+sp.k+'/'+sp.n+'</span></div><div class="minibar"><i style="width:'+pc+'%"></i></div>'+launchBtns(s,true)+'</div>';
+    }
+  }
+  p.innerHTML=html;
+}
+function renderUnknown(){
+  const p=document.getElementById('panel-unknown');
+  const list=ALL.filter(w=>!isKnown(w.w));
+  let html='<div class="progress"><div class="nums"><span>❗ Bilmaganlarim</span><span><b style="color:var(--accent)">'+list.length+'</b> ta so\u2019z</span></div></div>';
+  html+='<div class="sec-card">'+launchBtns('unknown',false)+'</div>';
+  if(!list.length){ html+='<div class="empty">🎉 Bilmagan so\u2019z qolmadi! Hammasini o\u2019zlashtirdingiz.</div>'; }
+  else { html+='<div style="font-size:12px;color:var(--muted);margin:6px 2px 10px">Bir so\u2019zni «✓ Bildim» qilsangiz, shu ro\u2019yxatdan chiqadi.</div>'+list.map(w=>wordRow(w)).join(''); }
+  p.innerHTML=html;
+}
+function refreshCurrent(){
+  if(curTab==='unknown') renderUnknown();
+  else if(curTab==='sections') renderSections();
+  else if(curTab==='stats') renderStats();
+  else renderList();
+}
+
 // ============ START ============
 renderTabs();
-selectTab('list');
+selectTab('sections');
 </script>
 </body>
 </html>
